@@ -105,17 +105,23 @@ def draw_piston(c, W, H):
 def draw_drive(c, W, H):
     cx, L, sw = W * 0.26, W * 0.58, W * 0.46
     def lab(x, y, ty, t): label(c, x, y, L, ty, t)
-    y = 12; box(c, cx - sw / 2, y, sw, 10, WOOD); lab(cx + sw / 2, y + 5, 14, "mounting board (¾″ plywood)")
-    box(c, cx - 7, y + 10, 14, 2, STEEL, STEEL); lab(cx + 7, y + 11, 30, "greased fender washer: the pivot")
+    y = 12; box(c, cx - sw / 2, y, sw, 10, WOOD); lab(cx + sw / 2, y + 5, 12, "mounting board (¾″ plywood)")
+    box(c, cx - 7, y + 10, 14, 2, STEEL, STEEL); lab(cx + 7, y + 11, 27, "greased fender washer: the pivot")
     box(c, cx - 3, y + 12, 6, H - y - 14, STEEL, STEEL); c.setFillColor(STEEL); c.circle(cx, y + 13, 3, fill=1, stroke=0)
-    yc = 34; box(c, cx - 8, yc, 50, 9, WOOD); box(c, cx + 34, yc - 8, 4, 9, STEEL, STEEL)
-    lab(cx + 42, yc + 5, 50, "oak crank arm, clamped with a ¼″ bolt;\ncrank pin: ¼″ bolt to the connecting rod")
-    yf = 52; box(c, cx - 24, yf, 48, 26, colors.HexColor("#b5b2a8")); lab(cx + 24, yf + 13, 76, "3″ PVC cap filled with mortar: flywheel")
-    yx = 86; box(c, cx - sw / 2, yx, sw, 18, colors.HexColor("#a5a37a")); lab(cx + sw / 2, yx + 9, 96, "bottom crossbar (2×4)")
-    yb = yx + 18; box(c, cx - 26, yb, 52, 9, WOOD); lab(cx + 26, yb + 5, 118, "oak block drilled ½″, waxed: guides the\nshaft, carries no weight")
+    yc = 30; box(c, cx - 8, yc, 50, 9, WOOD); box(c, cx + 34, yc - 8, 4, 9, STEEL, STEEL)
+    lab(cx + 42, yc + 5, 46, "oak crank arm, ¼″ bolt crank pin")
+    yf = 46; box(c, cx - 24, yf, 48, 24, colors.HexColor("#b5b2a8")); lab(cx + 24, yf + 12, 64, "flywheel: 3″ PVC cap filled with mortar")
+    yl = 76; box(c, cx - sw / 2, yl, sw, 8, WOOD)                                           # cover lid
+    c.setStrokeColor(INK); c.setDash(3, 2); c.setLineWidth(0.6); c.rect(cx - sw / 2 + 4, y + 10, sw - 8, yl - y - 10, fill=0, stroke=1); c.setDash()
+    lab(cx + sw / 2, yl + 4, 84, "drive cover: plywood lid and sides\n(dashed), open ends drain")
+    box(c, cx - 9, yl + 9, 18, 2.5, RUB, RUB); lab(cx + 9, yl + 10, 104, "rubber drip collar")
+    yx = 92; box(c, cx - sw / 2, yx, sw, 16, colors.HexColor("#a5a37a")); lab(cx + sw / 2, yx + 8, 118, "bottom crossbar (2×4)")
+    yb = yx + 16; box(c, cx - 26, yb, 52, 9, WOOD); box(c, cx - 5, yb, 10, 9, colors.HexColor("#e9dcb8"))
+    lab(cx + 26, yb + 5, 134, "sealed oak block, CPVC bushing inside")
+    box(c, cx - 9, yb + 10, 18, 2.5, RUB, RUB); lab(cx + 9, yb + 11, 148, "rubber drip collar")
     ye = yb + 22; box(c, cx - 8, ye - 4, 16, 4, STEEL, STEEL); box(c, cx - 56, ye, 112, 9, WOOD)
-    lab(cx + 56, ye + 5, 146, "rotor end plate (¾″ plywood), with a\nhose clamp on the shaft under it")
-    c.setFont("Sans", 7); c.setFillColor(MUTED); c.drawString(L, 4, "Weight rides on the rounded rod end.")
+    lab(cx + 56, ye + 5, 166, "rotor end plate, hose clamp under it")
+    c.setFont("Sans", 7); c.setFillColor(MUTED); c.drawString(6, H - 10, "Weight rides on the rounded rod end.")
 
 story = []
 # ---------- page 1: cover ----------
@@ -123,7 +129,8 @@ story += [Paragraph(TITLE, T1), Spacer(1, 4), Paragraph(VER, SUB), Spacer(1, 12)
 spec = [["What it does", "Pumps rain out of a moored dinghy using the wind. No battery, solar panel or wiring."],
         ["Rotor", "12 3/16″ across × 15 3/4″ tall, from 6″ PVC pipe sawn in half. Turns in wind from any direction."],
         ["Pump", "¾″ PVC piston pump, 13/16″ stroke, two homemade rubber flap valves. Lifts 24″ from the bilge floor to over the side."],
-        ["Size", "Stands about 28″ above the seat. Clamps to a seat with two cleats and four wing nuts."],
+        ["Size", "Stands about 29″ above the seat. Clamps to a seat with two cleats and four wing nuts."],
+        ["Weatherproofing", "Sealed wood, plastic bushings, rubber drip collars on the shaft and a cover over the crank and flywheel."],
         ["Materials", f"About ${sum(b['cost'] for b in D['buy']):.0f}, all from a lumber store (less if you have plywood offcuts)."],
         ["Build time", "A weekend: about 6 to 8 hours of work, plus a day for the mortar flywheel to cure."],
         ["Skill", "Basic: sawing, drilling square holes, PVC gluing."]]
@@ -146,7 +153,7 @@ tools = ["Circular saw or handsaw, and a jigsaw (for the discs and to split the 
          "Bucket and trowel for the mortar, waterproof grease, candle wax"]
 story.append(ListFlowable([ListItem(Paragraph(t, BODY), leftIndent=10) for t in tools], bulletType="bullet", start="•", leftIndent=12))
 story.append(Paragraph("Hardware also needed (small, not on the cut list)", H3))
-story.append(Paragraph("Exterior deck screws 1¼″ and 2½″ (about 30), 4 hose clamps for ½″ shaft, 2 hose clamps for the hoses, a scrap of window screen, a few #6 stainless screws.", BODY))
+story.append(Paragraph("Stainless or hot-dip galvanised screws 1¼″ and 2½″ (about 40), 4 hose clamps for the ½″ shaft, 2 hose clamps for the hoses, a scrap of window screen, a few #6 stainless screws, rust-proof paint for the steel rod.", BODY))
 story.append(PageBreak())
 
 # ---------- page 3: drawings ----------
@@ -185,7 +192,7 @@ story += [t, Spacer(1, 8), Paragraph("The ¾″ plywood is priced as a full shee
 # ---------- page 7: details ----------
 story.append(Paragraph("Details of the homemade parts", H2))
 W = 7.0 * inch
-story += [Detail(W, 2.3 * inch, draw_drive, "Drive detail: what sits on the shaft, bottom to top (side view, cut through the middle)"), Spacer(1, 12)]
+story += [Detail(W, 2.55 * inch, draw_drive, "Drive detail: what sits on the shaft, bottom to top (side view, cut through the middle)"), Spacer(1, 12)]
 dt = Table([[Detail(3.4 * inch, 2.05 * inch, draw_valve, "Flap valve (make two)"), Detail(3.4 * inch, 2.05 * inch, draw_piston, "Piston in the pump cylinder")]], colWidths=[3.5 * inch, 3.5 * inch])
 dt.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))
 story += [dt, Spacer(1, 10)]
@@ -213,9 +220,10 @@ story += [Spacer(1, 6), Paragraph("Test log", H3), lt]
 story.append(Paragraph("Use and care", H2))
 care = ["Set the suction hose at the lowest point of the bilge, screened. Lead the outlet over the gunwale so it ends above the waterline, or water can siphon back in.",
         "Strap the rotor in storms and remove the pump when you use the boat.",
-        "Every month: wax the oak blocks, grease the pivot washer and piston, check the flaps seal.",
+        "Every month: grease the bushings, pivot washer and piston; check the flaps seal and the drip collars are tight on the shaft.",
+        "Every year: sand and recoat any bare wood, and touch up the paint on the rod.",
         "Every season: replace the rubber faucet washers (piston and flaps). They are the parts that wear.",
-        "Rinse with fresh water after salt water use; the steel rod and bolts will rust, so coat them or use stainless."]
+        "Rinse with fresh water after salt spray. Keep the drive cover on: it is what keeps the crank and pivot dry."]
 story.append(ListFlowable([ListItem(Paragraph(s, BODY), leftIndent=10) for s in care], bulletType="bullet", start="•", leftIndent=12))
 story.append(Paragraph("<b>Limits.</b> This pump moves about a litre a minute in a good breeze. It is for rainwater in a moored dinghy. Do not rely on it to keep a boat afloat, and check your boat regularly.", NOTE))
 

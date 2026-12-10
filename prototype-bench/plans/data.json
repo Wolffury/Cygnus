@@ -1,18 +1,20 @@
 {
  "name": "Savonius bilge pump for a dinghy",
  "opt": "A: 6″ PVC rotor (reliable)",
- "notes": "The smallest practical drum-rotor pump. It clamps to a dinghy seat and pumps the bilge over the side, about 24″ of lift from the bilge floor to the outlet.\nRotor 12 3/16″ across and 15 3/4″ tall, made from 6″ PVC pipe sawn in half. The whole rig stands about 27 3/4″ above the seat.\nEvery part is made from lumber store stock: lumber, plywood, PVC pipe and fittings, plain steel rod, bolts, washers, rubber faucet washers, hose and mortar. No bought bearings, valves or pump.\nMoving parts: rotor and shaft, crank and rod, piston, two rubber flaps. No gears, belts or electrics. Turns in wind from any direction.\nThe floor in the model is the bottom of the bilge; the seat is shown for placement and costs nothing.\n\nOption B is the smallest that still lifts 2 ft: 4″ PVC half pipes, about 8½″ across and 16″ tall, with a ½″ PVC pump. It needs a steady breeze of about 9 mph or more and very little friction: keep the oak blocks waxed and the piston washers only just snug. Option A starts and pumps in a lighter breeze.",
+ "notes": "The smallest practical drum-rotor pump. It clamps to a dinghy seat and pumps the bilge over the side, about 24″ of lift from the bilge floor to the outlet.\nRotor 12 3/16″ across and 15 3/4″ tall, made from 6″ PVC pipe sawn in half. The whole rig stands about 28 3/4″ above the seat.\nEvery part is made from lumber store stock: lumber, plywood, PVC pipe and fittings, plain steel rod, bolts, washers, rubber faucet washers, hose and mortar. No bought bearings, valves or pump.\nWeatherproofing: all wood sealed, CPVC bushings in the bearing blocks, rubber drip collars on the shaft, and a plywood cover over the crank and flywheel. Use stainless or galvanised screws and bolts.\nMoving parts: rotor and shaft, crank and rod, piston, two rubber flaps. No gears, belts or electrics. Turns in wind from any direction.\nThe floor in the model is the bottom of the bilge; the seat is shown for placement and costs nothing.\n\nOption B is the smallest that still lifts 2 ft: 4″ PVC half pipes, about 8½″ across and 16″ tall, with a ½″ PVC pump. It needs a steady breeze of about 9 mph or more and very little friction: keep the oak blocks waxed and the piston washers only just snug. Option A starts and pumps in a lighter breeze.",
  "steps": [
   "Rotor: saw a 15 3/4″ length of 6″ PVC pipe in half lengthwise. Cut two 13 3/16″ discs from ¾″ plywood and screw the half pipes between them in an S shape, about 1″ overlap in the middle. Drill the discs ½″ at the centre.",
   "Frame: cut the mounting board, two posts, two crossbars and two seat cleats. Screw the posts to the board and the crossbars between them.",
-  "Bearings: drill a ½″ hole square through the middle of two oak blocks (a drill guide or drill press keeps it straight). Rub candle wax or grease into the holes. Screw one block on the bottom crossbar and one under the top crossbar, exactly in line (plumb line).",
+  "Bearings: drill a ⅝″ hole square through the middle of two oak blocks (a drill guide or drill press keeps it straight). Cut two ¾″ lengths of ½″ CPVC pipe, drill them out with a ½″ bit so the rod turns freely, and tap one into each block with a dab of PVC cement. Plastic on steel runs wet and does not swell like bare wood. Screw one block on the bottom crossbar and one under the top crossbar, exactly in line (plumb line).",
+  "Seal the wood before assembly: two coats of exterior spar urethane or deck oil on every wood part, soaking the end grain and the inside of every drilled hole. Use stainless or hot-dip galvanised screws and bolts throughout.",
   "Shaft: round over the bottom end of the ½″ rod with a file so it sits on a point. Screw a greased fender washer to the board under the shaft: the rod stands on it, so the rotor's weight rides on that small point instead of rubbing on the blocks.",
-  "Slide the shaft through both blocks and the rotor. Fix the rotor to the shaft with a hose clamp tight above and below each disc. Flywheel: hold a 3″ PVC cap round the shaft, fill it with mortar, let it cure a day.",
+  "Paint the steel rod with rust-proof paint, except where it runs in the bushings, and grease those parts. Slide it through the cover lid, both blocks and the rotor. Push a rubber faucet washer tight on the shaft just above each bushing and just above the cover lid: rain running down the shaft drips off these collars instead of running into the bearings. Fix the rotor to the shaft with a hose clamp tight above and below each disc. Flywheel: hold a 3″ PVC cap round the shaft, fill it with mortar, let it cure a day.",
   "Crank: drill an oak scrap ½″ for the shaft and ¼″ for the pin, 3/8″ apart (a 13/16″ stroke). Clamp it to the shaft with a ¼″ bolt through both, and fit a ¼″ bolt as the crank pin.",
   "Piston: on a ¼″ bolt, stack a fender washer, two rubber faucet washers and another fender washer, tightened so the rubber is a snug sliding fit in the ¾″ PVC. Grease it. Bend a hook in the ¼″ rod to join it from the crank pin to the piston bolt.",
   "Flap valves (make two): cut a disc from a PVC cap with a hole drilled in it. Screw a rubber faucet washer over the hole by its edge so it lifts one way only. Glue the disc inside a PVC coupling. Mark the flow direction with an arrow.",
   "Glue the end cap, tee and both valves: the inlet below the tee, the outlet above it, arrows pointing up. Push the hose-barb adapters in the free ends.",
   "Run the suction hose to the lowest point of the bilge, with a scrap of window screen over the end. Run the outlet hose up and over the side.",
+  "Drive cover: screw the lid under the bottom crossbar (shaft through its hole) and the two sides to the lid and the board, with a slot in the pump-side panel for the connecting rod. It keeps rain and spray off the crank, flywheel and bottom pivot; leave the ends open so it drains and dries.",
   "Set the board on the seat with the cleats underneath and tighten the four wing nuts. Prime the pump with a cup of water and turn the rotor by hand to check it pumps."
  ],
  "rows": [
@@ -81,104 +83,139 @@
   },
   {
    "n": 10,
+   "qty": 2,
+   "name": "Drive cover side, Drive cover side (slot for the connecting rod)",
+   "mat": "¾″ plywood",
+   "txt": "3/4″ × 4 1/4″ × 17 3/16″"
+  },
+  {
+   "n": 11,
    "qty": 1,
    "name": "Pump cylinder (¾″ PVC, 13/16″ bore)",
    "mat": "¾″ PVC pipe",
    "txt": "3 13/16″ long"
   },
   {
-   "n": 11,
+   "n": 12,
    "qty": 1,
    "name": "Pipe, pump to tee",
    "mat": "¾″ PVC pipe",
    "txt": "1 3/16″ long"
   },
   {
-   "n": 12,
+   "n": 13,
    "qty": 1,
    "name": "Bottom pivot",
    "mat": "Bottom pivot: fender washer screwed to the board, greased",
    "txt": "—"
   },
   {
-   "n": 13,
-   "qty": 2,
-   "name": "Post",
-   "mat": "Pressure-treated 2x4",
-   "txt": "1 1/2″ × 3 1/2″ × 2′ 2″"
-  },
-  {
    "n": 14,
    "qty": 1,
-   "name": "Shaft",
-   "mat": "½″ plain steel rod (hardware aisle)",
-   "txt": "2′ 2 3/8″ long"
+   "name": "Wood sealer (all wood, two coats)",
+   "mat": "Exterior spar urethane or deck oil, 1 qt",
+   "txt": "4″ × 4″ × 5″"
   },
   {
    "n": 15,
+   "qty": 2,
+   "name": "Post",
+   "mat": "Pressure-treated 2x4",
+   "txt": "1 1/2″ × 3 1/2″ × 2′ 3″"
+  },
+  {
+   "n": 16,
+   "qty": 1,
+   "name": "Shaft",
+   "mat": "½″ plain steel rod (hardware aisle)",
+   "txt": "2′ 3 3/8″ long"
+  },
+  {
+   "n": 17,
    "qty": 1,
    "name": "Piston (homemade)",
    "mat": "Homemade piston: ¼″ bolt, 2 fender washers, 2 rubber faucet washers",
    "txt": "—"
   },
   {
-   "n": 16,
+   "n": 18,
    "qty": 1,
    "name": "Connecting rod",
    "mat": "¼″ steel rod",
    "txt": "5″ long"
   },
   {
-   "n": 17,
+   "n": 19,
    "qty": 1,
    "name": "Crank arm (oak, drilled for shaft and pin)",
    "mat": "Oak 1x4 (hardwood)",
    "txt": "3/4″ × 1 1/2″ × 1 7/8″"
   },
   {
-   "n": 18,
+   "n": 20,
    "qty": 1,
    "name": "Flywheel (mortar-filled cap)",
    "mat": "Flywheel: 3″ PVC cap filled with mortar, cast round the shaft",
    "txt": "—"
   },
   {
-   "n": 19,
-   "qty": 2,
-   "name": "Bottom crossbar, Top crossbar",
-   "mat": "Pressure-treated 2x4",
-   "txt": "1 1/2″ × 3 1/2″ × 17 3/16″"
+   "n": 21,
+   "qty": 1,
+   "name": "Drive cover lid (shaft hole)",
+   "mat": "¾″ plywood",
+   "txt": "3/4″ × 6 1/2″ × 17 3/16″"
   },
   {
-   "n": 20,
+   "n": 22,
    "qty": 1,
    "name": "Outlet hose, up",
    "mat": "½″ vinyl hose",
    "txt": "6 5/16″ long"
   },
   {
-   "n": 21,
+   "n": 23,
    "qty": 2,
-   "name": "Bottom bearing block (oak, drilled ½″, waxed), Top bearing block (oak, drilled ½″, waxed)",
+   "name": "Bottom crossbar, Top crossbar",
+   "mat": "Pressure-treated 2x4",
+   "txt": "1 1/2″ × 3 1/2″ × 17 3/16″"
+  },
+  {
+   "n": 24,
+   "qty": 3,
+   "name": "Drip collar above the bottom bushing, Drip collar above the top bushing, Drip collar above the cover",
+   "mat": "Rubber faucet washer, ½″ hole (drip collar on the shaft)",
+   "txt": "—"
+  },
+  {
+   "n": 25,
+   "qty": 2,
+   "name": "Bushing (CPVC, in the bottom block), Bushing (CPVC, in the top block)",
+   "mat": "½″ CPVC pipe (bushings: drill out to ½″)",
+   "txt": "3/4″ long"
+  },
+  {
+   "n": 26,
+   "qty": 2,
+   "name": "Bottom bearing block (oak, sealed, CPVC bushing), Top bearing block (oak, sealed, CPVC bushing)",
    "mat": "Oak 1x4 (hardwood)",
    "txt": "3/4″ × 3 1/2″ × 3 1/2″"
   },
   {
-   "n": 22,
+   "n": 27,
    "qty": 2,
    "name": "Bottom end plate, Top end plate",
    "mat": "¾″ plywood",
    "txt": "3/4″ × 13 3/16″ × 13 3/16″"
   },
   {
-   "n": 23,
+   "n": 28,
    "qty": 2,
    "name": "Rotor bucket (half pipe)",
    "mat": "6″ PVC pipe, 15 3/4″ long, sawn in half lengthwise",
    "txt": "half drum, 15 3/4″ tall"
   },
   {
-   "n": 24,
+   "n": 29,
    "qty": 1,
    "name": "Outlet hose, over the side",
    "mat": "½″ vinyl hose",
@@ -186,6 +223,11 @@
   }
  ],
  "buy": [
+  {
+   "qty": "1 × 2′",
+   "name": "½″ CPVC pipe (bushings: drill out to ½″)",
+   "cost": 1.6
+  },
   {
    "qty": "1 × 3′",
    "name": "½″ plain steel rod (hardware aisle)",
@@ -243,6 +285,11 @@
   },
   {
    "qty": "1",
+   "name": "Exterior spar urethane or deck oil, 1 qt",
+   "cost": 18
+  },
+  {
+   "qty": "1",
    "name": "Flywheel: 3″ PVC cap filled with mortar, cast round the shaft",
    "cost": 5
   },
@@ -265,6 +312,11 @@
    "qty": "1 × 10′",
    "name": "Pressure-treated 2x4",
    "cost": 9.5
+  },
+  {
+   "qty": "3",
+   "name": "Rubber faucet washer, ½″ hole (drip collar on the shaft)",
+   "cost": 1.5
   }
  ],
  "sim": [
