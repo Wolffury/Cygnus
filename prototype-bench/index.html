@@ -1,6 +1,6 @@
 <title>Prototype Bench</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="A workbench for prototyping furniture and outdoor objects such as benches, planters, tables and fire pits. Build a 3D model from boards, blocks, sheets and pipe, see front, side and top shop drawings with dimensions, and get a cut list, a shopping list with costs and a printable cut sheet. Try versions side by side as options. Like a simple woodworking CAD or shop-drawing tool.">
+<meta name="claude:search" content="A workbench for prototyping furniture and outdoor objects such as benches, planters, tables and fire pits. Build a 3D model from boards, blocks, sheets and pipe, see front, side and top shop drawings with dimensions, and get a cut list, a shopping list with costs and a printable cut sheet. Try versions side by side as options. Also PVC pipe projects such as a mini windmill or wind turbine: PVC pipe and fittings, blades cut from pipe, and a wind check for rpm, watts and generator volts. Like a simple woodworking CAD or shop-drawing tool.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -63,6 +63,11 @@ td input{min-height:32px;padding:3px 6px;width:5.5em;text-align:right}
 .note{color:var(--mut);font-size:14px}
 textarea{min-height:120px;resize:vertical}
 [hidden]{display:none!important}
+.stage .spin{position:absolute;left:12px;top:10px;z-index:1;min-height:36px}
+.lead{font-size:18px;max-width:70ch;margin:0 0 12px}
+h3{font:700 21px "Barlow Condensed",Barlow,sans-serif;margin:18px 0 6px}
+#wChk ul{padding-left:20px;margin:12px 0 0}#wChk li{margin-bottom:6px}#wCut p{margin:0 0 10px;max-width:75ch}
+tr.hi td{background:var(--sel);font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:9}
 dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);color:var(--ink);max-width:min(560px,92vw)}
 @media(max-width:900px){.main,.cols{grid-template-columns:minmax(0,1fr)}.views{grid-template-columns:minmax(0,1fr)}.stage{height:52vh}}
@@ -83,7 +88,7 @@ dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);co
 <div class="band main">
   <div>
     <div class="tabs" id="opts" aria-label="Options"></div>
-    <div class="stage" id="stage"><div class="ovr" id="ovr"></div><div class="hint">Drag to turn · scroll or pinch to zoom · tap a part to edit it</div></div>
+    <div class="stage" id="stage"><div class="ovr" id="ovr"></div><button id="spin" class="spin" hidden>Spin</button><div class="hint">Drag to turn · scroll or pinch to zoom · tap a part to edit it</div></div>
   </div>
   <div class="card">
     <div class="g2" style="margin-bottom:10px"><div><label for="pname">Project</label><input id="pname"></div><div><label for="oname">This option</label><input id="oname"></div></div>
@@ -102,6 +107,34 @@ dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);co
   </div>
 </div>
 
+<div class="band" id="windB" hidden>
+  <h2>Wind check</h2>
+  <p id="wSum" class="lead"></p>
+  <div class="cols">
+    <div>
+      <div class="scroll"><table><thead><tr id="wHead"></tr></thead><tbody id="wTab"></tbody></table></div>
+      <div id="wChk"></div>
+      <h3>Making the blades</h3><div id="wCut"></div>
+    </div>
+    <div class="card" id="wIn">
+      <div class="g2">
+        <div style="grid-column:1/-1"><label for="w_mode">What it drives</label><select id="w_mode" data-w="mode"><option value="pump">A water pump (crank and push rod)</option><option value="power">A motor making electricity</option></select></div>
+        <div><label for="w_n">Blades</label><input id="w_n" data-w="n" inputmode="numeric"></div>
+        <div><label for="w_v">Your usual wind, km/h</label><input id="w_v" data-w="v" inputmode="decimal"></div>
+        <div class="el"><label for="w_kv">Motor volts per 1000 rpm</label><input id="w_kv" data-w="kv" inputmode="decimal"></div>
+        <div class="el"><label for="w_need">Volts you need</label><input id="w_need" data-w="need" inputmode="decimal"></div>
+        <div class="pu"><label for="w_lift">Lift, bilge to over the side</label><input id="w_lift" data-w="lift" inputmode="decimal"></div>
+        <div class="pu"><label for="w_vol">Pump mL per stroke</label><input id="w_vol" data-w="vol" inputmode="decimal"></div>
+        <div><label for="w_tsr">Tip-speed ratio</label><input id="w_tsr" data-w="tsr" inputmode="decimal"></div>
+        <div><label for="w_eff">Overall efficiency, %</label><input id="w_eff" data-w="eff" inputmode="decimal"></div>
+      </div>
+      <p class="note pu"><b>Lift:</b> from the bottom of the bilge to where the hose goes over the side, in inches.<br><b>Pump mL per stroke:</b> from the pump's spec, or measure what one full stroke pushes out.<br><b>Tip-speed ratio:</b> pump rotors run slow, about 1 to 2.<br><b>Efficiency:</b> blades × crank × pump. About 10% for a homemade PVC rotor and small pump.</p>
+      <p class="note el"><b>Motor volts per 1000 rpm:</b> from the motor's label, rated volts ÷ rated rpm × 1000. A 24 V motor rated 2000 rpm gives 12.<br><b>Volts you need:</b> about 14 to charge a 12 V battery, about 3 to light an LED.<br><b>Tip-speed ratio:</b> how much faster the blade tips move than the wind. PVC pipe blades run best around 3 to 5.<br><b>Efficiency:</b> blades × motor. 10 to 20% is realistic for PVC blades and a hobby motor.</p>
+      <p class="note">Changing the blade count spaces copies of the first blade evenly around the hub. The rotor faces forward, as in the Front drawing.</p>
+    </div>
+  </div>
+</div>
+
 <div class="band cols">
   <div>
     <h2>Cut list</h2>
@@ -113,7 +146,7 @@ dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);co
     <h2>Shopping list</h2>
     <div class="scroll"><table><thead><tr><th>Buy</th><th>Material</th><th>Price</th><th>Cost</th></tr></thead><tbody id="buy"></tbody></table></div>
     <div class="total"><span>Materials, before tax</span><span class="big" id="tot"></span></div>
-    <p class="note">Prices are typical BC lumberyard figures, about. Type your supplier's price in and it's kept with the project. Boards are fitted onto 8, 10 or 12 ft stock with ⅛″ saw kerf.</p>
+    <p class="note">Prices are typical BC lumberyard figures, about. Type your supplier's price in and it's kept with the project. Boards are fitted onto 8, 10 or 12 ft stock and PVC pipe onto 2, 5 or 10 ft lengths, with ⅛″ saw kerf.</p>
     <details class="card" style="margin-top:10px"><summary><b>Add a material</b></summary>
       <form id="mform" style="margin-top:10px">
         <div class="g2"><div><label for="mName">Name</label><input id="mName" required placeholder="White oak 1x6"></div><div><label for="mKind">Sold by</label><select id="mKind"><option value="board">Linear foot (board)</option><option value="sheet">Sheet (4×8)</option><option value="each">Each</option><option value="sqft">Square foot</option></select></div></div>
@@ -149,8 +182,27 @@ const MATS = [
   { id: "slab", name: "18×18 patio slab", kind: "each", t: 2, w: 18, l: 18, price: 9, color: "#aaa8a3" },
   { id: "flag", name: "Flagstone", kind: "sqft", t: 1.5, price: 7.5, color: "#8f8270" },
   { id: "pipe", name: "1¼″ galvanized pipe", kind: "pipe", t: 1.66, price: 6.5, color: "#8f979e" },
-  { id: "flat", name: "Steel flat bar 2″", kind: "board", t: 0.25, w: 2, price: 3.2, color: "#4a4d52" },
+  { id: "flat", name: "Steel flat bar 2″", kind: "board", t: 0.25, w: 2, price: 3.2, color: "#4a4d52", group: "Metal" },
+  { id: "coro", name: "Coroplast sheet 4 mm", kind: "sheet", t: 0.16, price: 28, color: "#eeeeea" },
 ];
+// PVC Sch 40: nominal size, outside diameter, $/ft about; sold in 10 ft lengths
+for (const [n, k, od, pr] of [["½″", "12", 0.84, 0.6], ["¾″", "34", 1.05, 0.85], ["1″", "1", 1.315, 1.25], ["1¼″", "114", 1.66, 1.6], ["1½″", "112", 1.9, 1.9], ["2″", "2", 2.375, 2.6], ["3″", "3", 3.5, 4.8], ["4″", "4", 4.5, 6.5], ["6″", "6", 6.625, 12]])
+  MATS.push({ id: "pvc" + k, name: `${n} PVC pipe`, kind: "pipe", t: od, price: pr, color: "#ecebe6", stock: [24, 60, 120], group: "PVC pipe" });
+// PVC fittings: size, pipe OD, socket depth, elbow price (about)
+for (const [n, k, od, dp, pr] of [["¾″", "34", 1.05, 1, 1.3], ["1″", "1", 1.315, 1.125, 2.2], ["1½″", "112", 1.9, 1.375, 4.2], ["2″", "2", 2.375, 1.5, 5.8], ["3″", "3", 3.5, 1.875, 15]]) {
+  const so = +(od * 1.12 + 0.2).toFixed(3), arm = dp + od * 0.55, f = (id, nm, shape, l, p) => MATS.push({ id: id + k, name: `${n} PVC ${nm}`, kind: "each", shape, t: so, l: +l.toFixed(3), price: +p.toFixed(2), color: "#f4f3ee", group: "PVC fittings" });
+  f("el", "90° elbow", "elbow", 2 * arm, pr); f("tee", "tee", "tee", 2 * arm, pr * 1.35); f("cpl", "coupling", "cyl", 2 * dp + 0.2, pr * 0.6); f("cap", "cap", "cyl", dp + 0.3, pr * 0.6); }
+MATS.push({ id: "fl112", name: "1½″ PVC floor flange", kind: "each", shape: "cyl", t: 5, l: 1.2, price: 9, color: "#f4f3ee", group: "PVC fittings" },
+  { id: "motor", name: "DC motor used as generator", kind: "each", shape: "cyl", t: 1.65, l: 2.6, price: 30, color: "#55595f", group: "Wind, pumps and motion" },
+  { id: "hub", name: "Blade hub disc, aluminum", kind: "each", shape: "cyl", t: 5, l: 0.25, price: 12, color: "#b9bdc1", group: "Wind, pumps and motion" },
+  { id: "flbr", name: "Flange bearing, ¼″ bore", kind: "each", shape: "cyl", t: 1.2, l: 0.4, price: 7, color: "#6d7278", group: "Wind, pumps and motion" },
+  { id: "pump", name: "Small piston or diaphragm pump", kind: "each", t: 3, w: 2, l: 2, price: 25, color: "#2f5d73", group: "Wind, pumps and motion" },
+  { id: "hose12", name: "½″ vinyl hose", kind: "pipe", t: 0.625, price: 1.1, stock: [120], color: "#cfe3e6", group: "Wind, pumps and motion" },
+  { id: "rod14", name: "¼″ steel rod", kind: "pipe", t: 0.25, price: 1.5, stock: [36], color: "#8f979e", group: "Metal" },
+  { id: "clamp", name: "C-clamp, 4″", kind: "each", t: 3, w: 2, l: 1, price: 8, color: "#8a3b2a", group: "Wind, pumps and motion" },
+  { id: "rect", name: "Blocking diode or bridge rectifier", kind: "each", t: 0.5, w: 1, l: 1, price: 6, color: "#33373b", group: "Wind, pumps and motion" });
+const groupOf = (m) => m.group || ({ board: "Lumber", sheet: "Sheets", each: "Block and slab", sqft: "Block and slab", pipe: "Metal" })[m.kind] || "Other";
+const D2R = Math.PI / 180;
 // ---------- state
 const uid = () => Math.random().toString(36).slice(2, 9);
 const P = (name, mat, w, h, d, x, y, z, ry = 0, shape = "box") => ({ id: uid(), name, mat, shape, w, h, d, x, y, z, ry });
@@ -178,10 +230,36 @@ const TEMPLATES = {
     for (let c = 0; c < 3; c++) for (let k = 0; k < n; k++) { const a = (k + (c % 2) * 0.5) * 360 / n, t = a * Math.PI / 180; p.push(P(`Block, course ${c + 1}`, "abk", 18, 7.625, 12, r * Math.sin(t), 3.8125 + c * 7.625, r * Math.cos(t), a)); }
     for (let k = 0; k < n; k++) { const a = k * 360 / n, t = a * Math.PI / 180; p.push(P("Cap", "abcap", 18, 3.75, 12, (r + 1) * Math.sin(t), 22.875 + 1.875, (r + 1) * Math.cos(t), a)); }
     return { name: "Block fire pit", parts: p }; } },
-  blank: { label: "Blank", make: () => ({ name: "New idea", parts: [P("Board", "c2x4", 36, 1.5, 3.5, 0, 0.75, 0)] }) },
+  dinghy: { label: "Dinghy bilge pump windmill (mini)", make: () => {
+    const M = (id) => MATS.find((m) => m.id === id), R = (o, rx = 0, rz = 0) => Object.assign(o, { rx, rz });
+    const C = (name, id, len, x, y, z, rx = 0, rz = 0) => R(P(name, id, M(id).t, len, M(id).t, x, y, z, 0, "cyl"), rx, rz);
+    const F = (name, id, x, y, z, rx = 0, rz = 0) => { const m = M(id); return R(P(name, id, m.t, m.l, m.t, x, y, z, 0, m.shape), rx, rz); };
+    const arm = M("tee1").l / 2, ax = 18.5 - 1.125 + arm, hubZ = 4.6, p = [];
+    p.push(P("Thwart clamp block", "c2x6", 10, 1.5, 5.5, 0, 0.75, -1), P("C-clamp", "clamp", 1, 3, 2, -4.5, 0.25, -1), P("C-clamp", "clamp", 1, 3, 2, 4.5, 0.25, -1));
+    p.push(C("Tower", "pvc1", 18, 0, 9.5, 0), F("Head tee (faces the bow)", "tee1", 0, ax, 0, 90, -90));
+    p.push(C("Shaft", "rod14", 8, 0, ax, 1, 90), F("Front bearing", "flbr", 0, ax, arm + 0.2, 90), F("Back bearing", "flbr", 0, ax, -arm - 0.2, 90));
+    p.push(R(P("Hub", "hub", 2.5, 0.25, 2.5, 0, ax, hubZ, 0, "cyl"), 90), R(P("Crank disc", "hub", 2, 0.25, 2, 0, ax, -2.6, 0, "cyl"), 90));
+    for (let k = 0; k < 6; k++) { const a = k * 60, D = 0.5 + 3; p.push(R(P("Blade", "pvc3", 1.75, 6, 1, -D * Math.sin(a * D2R), ax + D * Math.cos(a * D2R), hubZ + 0.15, 0, "blade"), 0, a)); }
+    const top = 4.5, rodTop = ax - 0.5; p.push(P("Pump", "pump", 2, 3, 2, 0, 3, -2.9), C("Push rod (crank to pump)", "rod14", rodTop - top, 0, (rodTop + top) / 2, -2.9));
+    p.push(C("Suction hose (to the bilge)", "hose12", 15.5, 0.6, 1.5 - 7.75, -2.9), C("Discharge hose (over the side)", "hose12", 23, 12.5, 4, -2.9, 0, 90));
+    return { name: "Dinghy bilge pump windmill", parts: p, wind: { mode: "pump", tsr: 1.5, eff: 10, lift: 24, vol: 10 }, notes: "How it works: wind turns 6 blades on a ¼″ shaft running in two bearings through the 1″ tee. A crank disc on the back of the shaft moves the push rod up and down once per turn, working the pump. Suction hose goes to the lowest point of the bilge, discharge hose over the side.\nFacing: a dinghy on a mooring or painter swings bow to the wind, so the head is fixed facing the bow and needs no tail. Tied alongside a dock, it would need a tail and a turning sleeve.\nBlades: 6 cut from 3″ PVC pipe; wide tips and a low tip-speed ratio give the torque a pump needs to start.\nCrank: drill the crank pin ½″ off centre for a 1″ stroke; match it to the pump's stroke.\nMounting: the clamp block sits on the thwart, held by 2 C-clamps; the tower goes 1″ into a hole in the block.\nUse stainless or galvanized hardware; it lives in salt air." }; } },
+  windmill: { label: "PVC windmill, 3′ rotor (makes power)", make: () => {
+    const M = (id) => MATS.find((m) => m.id === id), R = (o, rx = 0, rz = 0) => Object.assign(o, { rx, rz });
+    const C = (name, id, len, x, y, z, rx = 0) => R(P(name, id, M(id).t, len, M(id).t, x, y, z, 0, "cyl"), rx);
+    const F = (name, id, x, y, z, rx = 0, rz = 0) => { const m = M(id); return R(P(name, id, m.t, m.l, m.t, x, y, z, 0, m.shape), rx, rz); };
+    const arm = M("tee2").l / 2, ax = 50.5 - 1.5 + arm, front = arm - 1.5 + 6, back = -(arm - 1.5 + 4), hubZ = front + 0.6, p = [];
+    p.push(P("Base", "ply34", 24, 0.75, 24, 0, 0.375, 0), F("Floor flange", "fl112", 0, 1.35, 0));
+    p.push(C("Tower, lower", "pvc112", 40, 0, 21, 0), F("Tower coupling (sleeve sits on it)", "cpl112", 0, 41, 0), C("Tower, upper (yaw pin)", "pvc112", 9, 0, 45.5, 0));
+    p.push(C("Yaw sleeve (turns on the pin)", "pvc2", 8, 0, 46.5, 0), F("Head tee", "tee2", 0, ax, 0, 90, -90));
+    p.push(C("Motor tube", "pvc2", 6, 0, ax, front - 3, 90), C("Generator motor", "motor", M("motor").l, 0, ax, front - 1.6, 90), C("Hub", "hub", 0.25, 0, ax, hubZ, 90));
+    for (let k = 0; k < 3; k++) { const a = k * 120, D = 1.5 + 9; p.push(R(P("Blade", "pvc4", 3, 18, 1.25, -D * Math.sin(a * D2R), ax + D * Math.cos(a * D2R), hubZ + 0.25, 0, "blade"), 0, a)); }
+    p.push(C("Tail tube", "pvc2", 4, 0, ax, back + 2, 90), F("Tail cap", "cap2", 0, ax, back + 0.6, 90), C("Tail boom", "pvc1", 20, 0, ax, back + 0.5 - 10, 90));
+    p.push(P("Tail vane", "coro", 0.16, 10, 12, 0, ax + 2, back + 0.5 - 14), P("Blocking diode", "rect", 1, 0.5, 1, 7, 1, 7));
+    return { name: "PVC mini windmill", parts: p, notes: "How it works: wind turns the 3 blades, which spin the motor; a DC motor turned by its shaft makes electricity. The tail vane keeps it facing the wind, and the 2″ sleeve turns freely on the 1½″ pin (don't glue it).\nBlades: cut from 4″ PVC pipe, see Wind check for marking. Weigh them and sand until they match.\nMotor: pick one rated for low rpm and high volts; its label gives rated volts and rpm.\nHub: drill to fit the motor shaft (or use a shaft adapter); 2 bolts per blade.\nWiring: run the motor wires down inside the tower; the blocking diode stops a battery spinning the motor.\nWeigh the base down with sandbags or stake it." }; } },
+  blank: { label: "Blank", make:() => ({ name: "New idea", parts: [P("Board", "c2x4", 36, 1.5, 3.5, 0, 0.75, 0)] }) },
 };
 for (const [k, t] of Object.entries(TEMPLATES)) $("tpl").insertAdjacentHTML("beforeend", `<option value="${k}">${esc(t.label)}</option>`);
-const fresh = (k = "bench") => { const t = TEMPLATES[k].make(); return { v: 1, name: t.name, notes: "", prices: {}, custom: [], cur: 0, options: [{ name: "Option A", parts: t.parts }] }; };
+const fresh = (k = "bench") => { const t = TEMPLATES[k].make(); return { v: 1, name: t.name, notes: t.notes || "", wind: t.wind, prices: {}, custom: [], cur: 0, options: [{ name: "Option A", parts: t.parts }] }; };
 let S = fresh(), sel = null, undo = [];
 const opt = () => S.options[S.cur], mats = () => MATS.concat(S.custom || []), mat = (id) => mats().find((m) => m.id === id) || MATS[0];
 const price = (m) => (S.prices && S.prices[m.id] != null ? S.prices[m.id] : m.price);
@@ -197,9 +275,22 @@ const persist = () => { clearTimeout(saveT); saveT = setTimeout(async () => { if
 const change = (fn) => { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); fn(); render(); persist(); };
 const toast = (t) => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
 // ---------- geometry
-const corners = (p) => { const hw = p.w / 2, hd = p.d / 2, t = (p.ry || 0) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t), out = [];
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const sy of [-1, 1]) { const lx = sx * hw, lz = sz * hd; out.push([p.x + lx * c + lz * s, p.y + sy * p.h / 2, p.z - lx * s + lz * c]); } return out; };
-const bounds = (parts) => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (const p of parts) for (const q of corners(p)) for (let i = 0; i < 3; i++) { b[i] = Math.min(b[i], q[i]); b[i + 3] = Math.max(b[i + 3], q[i]); } return b; };
+// a part turns in this order: tip forward (rx), then turn (ry), then lean sideways (rz), about its centre (three.js order "ZYX")
+const xf = (p) => { const a = (p.rx || 0) * D2R, b = (p.ry || 0) * D2R, g = (p.rz || 0) * D2R, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+  return ([x, y, z]) => { const y1 = y * ca - z * sa, z1 = y * sa + z * ca, x2 = x * cb + z1 * sb, z2 = -x * sb + z1 * cb; return [p.x + x2 * cg - y1 * sg, p.y + x2 * sg + y1 * cg, p.z + z2]; }; };
+const rim = (r, f, n = 16) => Array.from({ length: n }, (_, i) => { const t = i / n * 2 * Math.PI; return f(r * Math.cos(t), r * Math.sin(t)); });
+// a blade cut from pipe: straight leading edge, root width w tapering to tip width d over length h; curve is the pipe's
+function bladeGrid(p, nu, nv) { const Rc = Math.max(0.5, (mat(p.mat).t || 4.5) / 2), out = [];
+  for (let j = 0; j <= nv; j++) { const v = j / nv, c = p.w + (p.d - p.w) * v, y = -p.h / 2 + v * p.h, row = [];
+    for (let i = 0; i <= nu; i++) { const t = (-p.w / 2 + c * i / nu) / Rc; row.push([Rc * Math.sin(t), y, Rc * (1 - Math.cos(t))]); } out.push(row); } return out; }
+function localPts(p) { const r = p.w / 2, h = p.h;
+  if (p.shape === "cyl") return [...rim(r, (a, b) => [a, -h / 2, b]), ...rim(r, (a, b) => [a, h / 2, b])];
+  if (p.shape === "tee") return [...rim(r, (a, b) => [a, -h / 2, b]), ...rim(r, (a, b) => [a, h / 2, b]), ...rim(r, (a, b) => [h / 2, a, b])];
+  if (p.shape === "elbow") return [...rim(r, (a, b) => [a, -h / 2, b]), ...rim(r, (a, b) => [h / 2, a, b]), ...rim(r, (a, b) => [a, 0, b]), ...rim(r, (a, b) => [0, a, b])];
+  if (p.shape === "blade") return bladeGrid(p, 4, 4).flat();
+  const out = []; for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) out.push([sx * p.w / 2, sy * p.h / 2, sz * p.d / 2]); return out; }
+const pts = (p) => localPts(p).map(xf(p));
+const bounds = (parts) => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (const p of parts) for (const q of pts(p)) for (let i = 0; i < 3; i++) { b[i] = Math.min(b[i], q[i]); b[i + 3] = Math.max(b[i + 3], q[i]); } return b; };
 const hull = (pts) => { pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = [];
   for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (const p of pts.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); } return lo.slice(0, -1).concat(up.slice(0, -1)); };
 // ---------- 3D
@@ -213,21 +304,34 @@ function init3d() {
   const grp = new THREE.Group(); sc.add(grp);
   R = { r, sc, cam, ctl, grp, grid, fit: true };
   const size = () => { const w = st.clientWidth, h = st.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; new ResizeObserver(size).observe(st); size();
-  const loop = () => { ctl.update(); r.render(sc, cam); requestAnimationFrame(loop); }; loop();
+  let last = performance.now(); const loop = (t) => { const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; if (R.spin && R.rg) { R.spinA = (R.spinA || 0) - dt * R.spinRate; R.rg.rotation.z = R.spinA; } ctl.update(); r.render(sc, cam); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   let down = null; r.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   r.domElement.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const rc = new THREE.Raycaster(), b = r.domElement.getBoundingClientRect();
-    rc.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), cam); const hit = rc.intersectObjects(grp.children.filter((o) => o.isMesh))[0]; sel = hit ? hit.object.userData.id : null; render(); });
+    rc.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), cam); const hit = rc.intersectObjects(grp.children, true).find((h) => h.object.isMesh && h.object.userData.id); sel = hit ? hit.object.userData.id : null; render(); });
   build3d();
 }
+function bladeGeo(p) { const G = bladeGrid(p, 10, 8), pos = [], idx = []; G.forEach((row) => row.forEach((q) => pos.push(...q)));
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 10; i++) { const a = j * 11 + i, c = a + 11; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function geoms(p) { const r = p.w / 2, h = p.h, C = (hh) => new THREE.CylinderGeometry(r, r, hh, 28), side = [0, 0, -Math.PI / 2];
+  if (p.shape === "cyl") return [[C(h)]];
+  if (p.shape === "tee") return [[C(h)], [C(h / 2), [h / 4, 0, 0], side]];
+  if (p.shape === "elbow") return [[C(h / 2), [0, -h / 4, 0]], [C(h / 2), [h / 4, 0, 0], side], [new THREE.SphereGeometry(r, 20, 12)]];
+  if (p.shape === "blade") return [[bladeGeo(p)]];
+  return [[new THREE.BoxGeometry(p.w, p.h, p.d)]]; }
 function build3d() {
-  if (!R) return; const { grp } = R; while (grp.children.length) { const o = grp.children.pop(); o.geometry && o.geometry.dispose(); }
+  if (!R) return; const { grp } = R; grp.traverse((o) => o.geometry && o.geometry.dispose()); grp.clear();
   const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
   R.sc.background = new THREE.Color(dark ? 0x121516 : 0xe9e1d2);
+  const rt = rotorInfo(); R.rg = null; if (rt) { R.rg = new THREE.Group(); R.rg.position.set(...rt.c); R.rg.rotation.z = R.spinA || 0; grp.add(R.rg); }
   for (const p of opt().parts) {
-    const m = mat(p.mat), g = p.shape === "cyl" ? new THREE.CylinderGeometry(p.w / 2, p.w / 2, p.h, 28) : new THREE.BoxGeometry(p.w, p.h, p.d);
-    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: p.id === sel ? 0xff8a47 : m.color, roughness: 0.85, metalness: m.kind === "pipe" ? 0.4 : 0 }));
-    mesh.position.set(p.x, p.y, p.z); mesh.rotation.y = (p.ry || 0) * Math.PI / 180; mesh.userData.id = p.id; grp.add(mesh);
-    const ed = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: p.id === sel ? 0xd4570f : 0x3a332b, transparent: true, opacity: 0.55 })); ed.position.copy(mesh.position); ed.rotation.copy(mesh.rotation); grp.add(ed);
+    const m = mat(p.mat), on = p.id === sel, inR = rt && rt.ids.has(p.id), g = new THREE.Group(), o = inR ? rt.c : [0, 0, 0];
+    g.position.set(p.x - o[0], p.y - o[1], p.z - o[2]); g.rotation.set((p.rx || 0) * D2R, (p.ry || 0) * D2R, (p.rz || 0) * D2R, "ZYX");
+    const mt = new THREE.MeshStandardMaterial({ color: on ? 0xff8a47 : m.color, roughness: 0.85, metalness: m.kind === "pipe" && !m.stock ? 0.4 : 0, side: p.shape === "blade" ? THREE.DoubleSide : THREE.FrontSide });
+    const lm = new THREE.LineBasicMaterial({ color: on ? 0xd4570f : 0x3a332b, transparent: true, opacity: 0.55 });
+    for (const [geo, pos, rot] of geoms(p)) { const mesh = new THREE.Mesh(geo, mt); if (pos) mesh.position.set(...pos); if (rot) mesh.rotation.set(...rot); mesh.userData.id = p.id; g.add(mesh);
+      const ed = new THREE.LineSegments(new THREE.EdgesGeometry(geo, !p.shape || p.shape === "box" ? 1 : 20), lm); ed.position.copy(mesh.position); ed.rotation.copy(mesh.rotation); g.add(ed); }
+    (inR ? R.rg : grp).add(g);
   }
   if (R.fit && opt().parts.length) { const b = bounds(opt().parts), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], s = Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]);
     R.ctl.target.set(c[0], c[1], c[2]); R.cam.position.set(c[0] + s * 1.3, c[1] + s * 0.95, c[2] + s * 1.6); R.fit = false; }
@@ -242,14 +346,14 @@ function drawView(cv, kind) {
 function drawViewInto(x, W, H, kind, cs) {
   const parts = opt().parts; if (!parts.length) return; const ink = cs.color, acc = cs.getPropertyValue("--acc").trim() || "#d4570f", line = cs.getPropertyValue("--line").trim() || "#ccc";
   const pr = (q) => kind === "F" ? [q[0], -q[1]] : kind === "S" ? [-q[2], -q[1]] : [q[0], q[2]];
-  const polys = parts.map((p) => ({ p, h: p.shape === "cyl" && kind === "T" ? null : hull(corners(p).map(pr)) }));
-  let all = polys.flatMap((o) => o.h || [[o.p.x - o.p.w / 2, o.p.z - o.p.w / 2], [o.p.x + o.p.w / 2, o.p.z + o.p.w / 2]]);
+  const polys = parts.map((p) => ({ p, h: hull(pts(p).map(pr)) }));
+  let all = polys.flatMap((o) => o.h);
   const mnx = Math.min(...all.map((q) => q[0])), mxx = Math.max(...all.map((q) => q[0])), mny = Math.min(...all.map((q) => q[1])), mxy = Math.max(...all.map((q) => q[1]));
   const pad = 46, s = Math.min((W - pad * 2) / Math.max(1, mxx - mnx), (H - pad * 2) / Math.max(1, mxy - mny)), ox = (W - (mxx - mnx) * s) / 2 - mnx * s, oy = (H - (mxy - mny) * s) / 2 - mny * s + 6;
   const T = (q) => [ox + q[0] * s, oy + q[1] * s];
   // far parts first so near outlines win
   const depth = (p) => kind === "F" ? -p.z : kind === "S" ? p.x : p.y; polys.sort((a, b) => depth(b.p) - depth(a.p));
-  for (const o of polys) { x.beginPath(); if (o.h) o.h.forEach((q, i) => { const [a, b] = T(q); i ? x.lineTo(a, b) : x.moveTo(a, b); }); else { const [a, b] = T([o.p.x, o.p.z]); x.arc(a, b, o.p.w / 2 * s, 0, 7); } x.closePath();
+  for (const o of polys) { x.beginPath(); o.h.forEach((q, i) => { const [a, b] = T(q); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath();
     x.fillStyle = o.p.id === sel ? "rgba(226,98,27,.28)" : mat(o.p.mat).color + "44"; x.fill(); x.strokeStyle = o.p.id === sel ? acc : ink; x.lineWidth = o.p.id === sel ? 2 : 1.1; x.stroke(); }
   // overall dimensions
   x.strokeStyle = acc; x.fillStyle = acc; x.lineWidth = 1; x.font = '600 14px "Barlow Condensed", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle";
@@ -264,20 +368,23 @@ function drawViewInto(x, W, H, kind, cs) {
 // ---------- cut list and buying
 function cutList() {
   const rows = new Map();
-  for (const p of opt().parts) { const m = mat(p.mat); let dims, key;
-    if (p.shape === "cyl" || m.kind === "pipe") { dims = [m.t || p.w, p.h]; key = `${m.id}|${p.h.toFixed(3)}`; }
-    else { const d = [p.w, p.h, p.d].sort((a, b) => a - b); dims = d; key = `${m.id}|${d.map((v) => v.toFixed(3)).join("x")}`; }
-    const r = rows.get(key) || { m, dims, names: new Set(), qty: 0 }; r.qty++; r.names.add(p.name); rows.set(key, r); }
-  return [...rows.values()].sort((a, b) => a.m.name.localeCompare(b.m.name) || b.dims[b.dims.length - 1] - a.dims[a.dims.length - 1]);
+  for (const p of opt().parts) { const m = mat(p.mat); let r0;
+    if (p.shape === "blade") { const ring = Math.max(1, Math.floor(Math.PI * (m.t || p.w) / ((p.w + p.d) / 2 + 0.125))); r0 = { key: `${m.id}|b|${[p.h, p.w, p.d].map((v) => v.toFixed(3))}`, txt: `blade ${fmtFt(p.h)}, ${fmt(p.w)} → ${fmt(p.d)} wide`, len: p.h, ring, blade: p }; }
+    else if (m.kind === "pipe") r0 = { key: `${m.id}|${p.h.toFixed(3)}`, txt: `${fmtFt(p.h)} long`, len: p.h };
+    else if (m.shape) r0 = { key: m.id, txt: "—", len: 0 };
+    else { const d = [p.w, p.h, p.d].sort((a, b) => a - b); r0 = { key: `${m.id}|${d.map((v) => v.toFixed(3)).join("x")}`, dims: d, txt: d.map((v, i) => (i === 2 ? fmtFt(v) : fmt(v))).join(" × "), len: d[2] }; }
+    const r = rows.get(r0.key) || { m, ...r0, names: new Set(), qty: 0 }; r.qty++; r.names.add(p.name); rows.set(r0.key, r); }
+  return [...rows.values()].sort((a, b) => a.m.name.localeCompare(b.m.name) || b.len - a.len);
 }
 function buying(list) {
   const out = []; const byMat = new Map(); for (const r of list) { if (!byMat.has(r.m.id)) byMat.set(r.m.id, []); byMat.get(r.m.id).push(r); }
   for (const [, rs] of byMat) { const m = rs[0].m, pr = price(m);
-    if (m.kind === "board" || m.kind === "pipe") { const pieces = rs.flatMap((r) => Array(r.qty).fill(r.dims[r.dims.length - 1] + 0.125)).sort((a, b) => b - a), long = pieces.filter((l) => l > 144);
-      let best = null; for (const L of [96, 120, 144]) { const bins = []; for (const l of pieces.filter((l) => l <= 144)) { const b = bins.find((b) => b.left >= l && b.L >= l); if (b) b.left -= l; else if (l <= L) bins.push({ L, left: L - l }); else bins.push({ L: 144, left: 144 - l }); }
+    if (m.kind === "board" || m.kind === "pipe") { const stock = m.stock || [96, 120, 144], top = Math.max(...stock);
+      const pieces = rs.flatMap((r) => Array(r.ring ? Math.ceil(r.qty / r.ring) : r.qty).fill(r.len + 0.125)).sort((a, b) => b - a), long = pieces.filter((l) => l > top);
+      let best = null; for (const L of stock) { const bins = []; for (const l of pieces.filter((l) => l <= top)) { const b = bins.find((b) => b.left >= l); if (b) b.left -= l; else if (l <= L) bins.push({ L, left: L - l }); else bins.push({ L: top, left: top - l }); }
         const ft = bins.reduce((a, b) => a + b.L / 12, 0); if (!best || ft < best.ft) best = { ft, bins }; }
       const cnt = {}; for (const b of best.bins) cnt[b.L / 12] = (cnt[b.L / 12] || 0) + 1; const ft = best.ft + long.reduce((a, l) => a + Math.ceil(l / 12), 0);
-      out.push({ m, qty: Object.entries(cnt).sort((a, b) => b[0] - a[0]).map(([L, n]) => `${n} × ${L}′`).concat(long.map((l) => `1 × ${Math.ceil(l / 12)}′ special`)).join(", "), unit: "/ft", cost: ft * pr, warn: long.length ? "Longer than 12′: special order" : "" }); }
+      out.push({ m, qty: Object.entries(cnt).sort((a, b) => b[0] - a[0]).map(([L, n]) => `${n} × ${L}′`).concat(long.map((l) => `1 × ${Math.ceil(l / 12)}′ special`)).join(", "), unit: "/ft", cost: ft * pr, warn: long.length ? `Longer than ${top / 12}′: special order` : "" }); }
     else if (m.kind === "sheet") { const area = rs.reduce((a, r) => a + r.qty * r.dims[1] * r.dims[2], 0), n = Math.max(1, Math.ceil(area * 1.15 / (48 * 96))), big = rs.some((r) => r.dims[2] > 96 || r.dims[1] > 48);
       out.push({ m, qty: `${n} sheet${n > 1 ? "s" : ""}`, unit: "/sheet", cost: n * pr, warn: big ? "A piece is bigger than 4×8" : "" }); }
     else if (m.kind === "sqft") { const a = rs.reduce((a, r) => a + r.qty * r.dims[1] * r.dims[2] / 144, 0) * 1.1; out.push({ m, qty: `${Math.ceil(a)} sq ft`, unit: "/sq ft", cost: Math.ceil(a) * pr }); }
@@ -290,25 +397,71 @@ function render() {
   $("title").textContent = S.name || "Prototype Bench"; if (document.activeElement !== $("pname")) $("pname").value = S.name; if (document.activeElement !== $("oname")) $("oname").value = opt().name;
   if (document.activeElement !== $("notes")) $("notes").value = S.notes || "";
   $("opts").innerHTML = S.options.map((o, i) => `<button data-o="${i}" aria-pressed="${i === S.cur}">${esc(o.name)}</button>`).join("") + `<button id="dupO" title="Copy this option to try a change">+ Copy as new option</button>` + (S.options.length > 1 ? `<button id="delO">Remove option</button>` : "");
-  $("addMat").innerHTML = mats().map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+  $("addMat").innerHTML = matOpts($("addMat").value);
   const ps = opt().parts; $("parts").innerHTML = ps.map((p) => `<div role="option" data-p="${p.id}" aria-selected="${p.id === sel}"><span>${esc(p.name)}</span><span>${esc(mat(p.mat).name)}</span></div>`).join("") || '<div class="note">No parts yet. Pick a material and Add.</div>';
   renderEditor();
   const list = cutList(), buy = buying(list), tot = buy.reduce((a, b) => a + b.cost, 0), b = ps.length ? bounds(ps) : [0, 0, 0, 0, 0, 0];
   $("ovr").innerHTML = `${esc(fmtFt(b[3] - b[0]))} × ${esc(fmtFt(b[5] - b[2]))} × ${esc(fmtFt(b[4] - b[1]))} high<small>${ps.length} parts · ${money(tot)} in materials</small>`;
-  $("cut").innerHTML = list.map((r) => `<tr><td class="n">${r.qty}</td><td>${esc([...r.names].join(", "))}</td><td>${esc(r.m.name)}</td><td class="n">${r.dims.length === 2 ? `⌀${esc(fmt(r.dims[0]))} × ${esc(fmtFt(r.dims[1]))}` : r.dims.map((d, i) => esc(i === 2 ? fmtFt(d) : fmt(d))).join(" × ")}</td></tr>`).join("");
+  $("cut").innerHTML = list.map((r) => `<tr><td class="n">${r.qty}</td><td>${esc([...r.names].join(", "))}</td><td>${esc(r.m.name)}</td><td class="n">${esc(r.txt)}</td></tr>`).join("");
   $("buy").innerHTML = buy.map((r) => `<tr><td>${esc(r.qty)}${r.warn ? `<div class="warn">${esc(r.warn)}</div>` : ""}</td><td>${esc(r.m.name)}</td><td class="n">$<input data-price="${esc(r.m.id)}" value="${price(r.m).toFixed(2)}" inputmode="decimal" aria-label="Price for ${esc(r.m.name)}">${esc(r.unit)}</td><td class="n">${money(r.cost)}</td></tr>`).join("");
   $("tot").textContent = money(tot);
-  build3d(); for (const [id, k] of [["vF", "F"], ["vS", "S"], ["vT", "T"]]) drawView($(id), k);
+  renderWind(list); build3d(); for (const [id, k] of [["vF", "F"], ["vS", "S"], ["vT", "T"]]) drawView($(id), k);
 }
+const matOpts = (cur) => { const g = new Map(); for (const m of mats()) { const k = groupOf(m); if (!g.has(k)) g.set(k, []); g.get(k).push(m); }
+  return [...g].map(([k, ms]) => `<optgroup label="${esc(k)}">${ms.map((m) => `<option value="${esc(m.id)}"${m.id === cur ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup>`).join(""); };
+// ---------- wind: the rotor is every blade plus any part named "hub"; it spins about the forward (front-to-back) axis
+function rotorInfo() { const ps = opt().parts, bl = ps.filter((p) => p.shape === "blade"); if (!bl.length) return null;
+  const hub = ps.find((p) => /hub/i.test(p.name)), roots = bl.map((p) => xf(p)([0, -p.h / 2, 0]));
+  const c = hub ? [hub.x, hub.y, hub.z] : [0, 1, 2].map((i) => roots.reduce((a, q) => a + q[i], 0) / roots.length);
+  const bp = bl.flatMap(pts), rad = Math.max(...bp.map((q) => Math.hypot(q[0] - c[0], q[1] - c[1])));
+  return { c, rad, n: bl.length, bl, bp, ids: new Set(bl.concat(hub ? [hub] : []).map((p) => p.id)) }; }
+let windLine = "";
+function renderWind(list) { const rt = rotorInfo(); $("windB").hidden = !rt; $("spin").hidden = !rt; windLine = ""; if (!rt) { if (R) R.spin = false; return; }
+  const pump = (S.wind || {}).mode === "pump", w = S.wind = { mode: "power", v: 20, tsr: pump ? 1.5 : 4, eff: pump ? 10 : 15, kv: 12, need: 14, lift: 24, vol: 10, ...(S.wind || {}) }, Rm = rt.rad * 0.0254, A = Math.PI * Rm * Rm, c = rt.c;
+  for (const k of ["v", "tsr", "eff", "kv", "need", "lift", "vol", "mode"]) if (document.activeElement !== $("w_" + k)) $("w_" + k).value = w[k];
+  if (document.activeElement !== $("w_n")) $("w_n").value = rt.n;
+  document.querySelectorAll("#wIn .el").forEach((e) => (e.hidden = pump)); document.querySelectorAll("#wIn .pu").forEach((e) => (e.hidden = !pump));
+  const hm = w.lift * 0.0254, at = (kmh) => { const v = kmh / 3.6, pw = 0.5 * 1.225 * A * v ** 3, rpm = w.tsr * v * 60 / (2 * Math.PI * Rm), W = pw * w.eff / 100, Qe = W / (1000 * 9.81 * hm) * 60000, Qp = rpm * w.vol / 1000; return { W, rpm, V: rpm / 1000 * w.kv, Qe, Qp, Q: Math.min(Qe, Qp) }; };
+  const watts = (W) => (W < 10 ? W.toFixed(1) : Math.round(W)) + " W", lpm = (q) => (q < 10 ? q.toFixed(1) : Math.round(q)) + " L/min", r = at(w.v), needK = w.need / w.kv * 1000 * 2 * Math.PI * Rm / (60 * w.tsr) * 3.6;
+  $("wHead").innerHTML = pump ? "<th>Wind</th><th>Strokes a minute</th><th>Power to pump</th><th>Water out</th>" : "<th>Wind</th><th>Rotor speed</th><th>Power out</th><th>Motor makes</th>";
+  $("wTab").innerHTML = [...new Set([10, 15, 20, 25, 30, 40, +w.v])].sort((a, b) => a - b).map((s) => { const q = at(s); return `<tr${s === +w.v ? ' class="hi"' : ""}><td>${s} km/h${s === +w.v ? " (yours)" : ""}</td><td class="n">${Math.round(q.rpm)}${pump ? "" : " rpm"}</td><td class="n">${watts(q.W)}</td><td class="n">${pump ? lpm(q.Q) : q.V.toFixed(1) + " V"}</td></tr>`; }).join("");
+  windLine = pump ? `Rotor ${fmtFt(2 * rt.rad)} across. At ${w.v} km/h: about ${Math.round(r.rpm)} strokes a minute, ${lpm(r.Q)} lifted ${fmt(w.lift)}.` : `Rotor ${fmtFt(2 * rt.rad)} across. At ${w.v} km/h: about ${Math.round(r.rpm)} rpm, ${watts(r.W)}, ${r.V.toFixed(1)} V from the motor.`;
+  $("wSum").textContent = pump ? `Rotor ${fmtFt(2 * rt.rad)} across. In a ${w.v} km/h wind it should turn about ${Math.round(r.rpm)} rpm (one pump stroke per turn) and lift about ${lpm(r.Q)}, ${Math.round(r.Q * 60)} litres an hour, ${fmt(w.lift)} up and over the side.` : `Rotor ${fmtFt(2 * rt.rad)} across, sweeping ${(A * 10.764).toFixed(1)} sq ft. In a ${w.v} km/h wind it should turn about ${Math.round(r.rpm)} rpm and make about ${watts(r.W)} at ${r.V.toFixed(1)} V.`;
+  const chk = [];
+  if (pump) {
+    chk.push(r.Qp < r.Qe ? `<b>Pump size:</b> the pump is the limit. At ${w.vol} mL a stroke it moves ${lpm(r.Qp)}; the wind could lift ${lpm(r.Qe)}. A pump with about ${Math.ceil(r.Qe * 1000 / r.rpm)} mL a stroke would use it all.` : `<b>Pump size:</b> the wind is the limit (${lpm(r.Qe)}). A pump bigger than ${w.vol} mL a stroke would be harder to start without moving more water.`);
+    chk.push(r.rpm > 300 ? `<b class="warn">Speed:</b> <span class="warn">${Math.round(r.rpm)} strokes a minute is fast for a piston or diaphragm pump. Use more or wider blades (tip-speed ratio nearer 1), a longer rotor, or a 3:1 belt reduction to the crank.</span>` : `<b>Speed:</b> ${Math.round(r.rpm)} strokes a minute suits a small piston or diaphragm pump.`);
+    const rain = 25; chk.push(`<b>Rain:</b> 1 cm of rain in an 8′ dinghy is about ${rain} litres; at ${w.v} km/h this clears it in about ${r.Q > 0 ? Math.max(1, Math.round(rain / r.Q)) : "∞"} minutes.`);
+    chk.push("<b>Starting:</b> a pump loads the rotor from the first turn, so it needs torque to start. 6 to 8 wide-tipped blades start in lighter wind than 3 thin ones.");
+  } else chk.push(r.V >= w.need ? `<b>Volts:</b> reaches ${w.need} V from about ${Math.round(needK)} km/h of wind, under your ${w.v} km/h.` : `<b>Volts:</b> it needs about ${Math.round(needK)} km/h of wind to reach ${w.need} V. To get there in lighter wind, use a motor with more volts per 1000 rpm (a low-rpm "wind generator" motor or a treadmill motor), or step the speed up with a belt and pulleys.`);
+  const minBz = Math.min(...rt.bp.map((q) => q[2])), rootR = Math.min(...rt.bp.map((q) => Math.hypot(q[0] - c[0], q[1] - c[1]))); let gap = Infinity, who = null;
+  for (const p of opt().parts) { if (rt.ids.has(p.id)) continue; for (const q of pts(p)) { const d = Math.hypot(q[0] - c[0], q[1] - c[1]); if (d < rootR || d > rt.rad + 0.5) continue; if (minBz - q[2] < gap) { gap = minBz - q[2]; who = p; } } }
+  if (who) chk.push(gap < 2 ? `<b class="warn">Clearance:</b> <span class="warn">blades pass only ${gap <= 0 ? "through" : fmt(gap) + " from"} the ${esc(who.name.toLowerCase())}. Blades bend in gusts: move the hub forward to give at least 2″.</span>` : `<b>Clearance:</b> blades pass ${fmt(gap)} in front of the ${esc(who.name.toLowerCase())}.`);
+  const all = bounds(opt().parts), low = Math.min(...rt.bp.map((q) => q[1])) - all[1]; if (!pump) chk.push(`<b>Ground:</b> lowest blade tip is ${fmtFt(low)} up.${low < 12 ? ' <span class="warn">Raise the tower so feet and pets stay clear.</span>' : ""}`);
+  chk.push("<b>Balance:</b> weigh the blades and sand the heavy one's tip until they match within a couple of grams; an unbalanced rotor shakes the whole tower.");
+  $("wChk").innerHTML = "<ul>" + chk.map((t) => `<li>${t}</li>`).join("") + "</ul>";
+  $("wCut").innerHTML = list.filter((r) => r.ring).map((r) => { const n = Math.ceil(r.qty / r.ring);
+    return `<p><b>${r.qty} blade${r.qty > 1 ? "s" : ""} from ${esc(r.m.name)}:</b> cut ${n} piece${n > 1 ? "s" : ""} ${esc(fmtFt(r.len))} long (each gives up to ${r.ring} blades). Draw a straight line along the pipe. At one end measure ${esc(fmt(r.blade.w))} around the curve from the line (the root); at the other end ${esc(fmt(r.blade.d))} (the tip). Join the two marks and cut with a jigsaw. For the next blade, start from the cut line and flip root and tip so they nest. Round the front edge, taper the back edge, and drill 2 bolt holes in the root.</p>`; }).join("");
+  R && (R.spinRate = Math.min(r.rpm, 60) / 60 * 2 * Math.PI);
+  $("spin").title = `Shown slowed down; real speed about ${Math.round(r.rpm)} rpm at ${w.v} km/h`;
+}
+function setBlades(n) { const rt = rotorInfo(); if (!rt) return; n = Math.max(1, Math.min(12, n | 0)); if (n === rt.n) return;
+  change(() => { const ps = opt().parts, b0 = rt.bl[0], c = rt.c, dx = b0.x - c[0], dy = b0.y - c[1];
+    for (const b of rt.bl.slice(1)) ps.splice(ps.indexOf(b), 1);
+    for (let k = 1; k < n; k++) { const a = 360 / n * k, t = a * D2R; ps.push({ ...b0, id: uid(), x: c[0] + dx * Math.cos(t) - dy * Math.sin(t), y: c[1] + dx * Math.sin(t) + dy * Math.cos(t), rz: ((b0.rz || 0) + a) % 360 }); } }); }
 function renderEditor() {
   const p = opt().parts.find((q) => q.id === sel);
   if (!p) { $("ed").innerHTML = '<p class="note">Tap a part in the model or the list to change its size, place or material. Sizes take inches or feet: 48, 3 1/2, 4\' 6.</p>'; return; }
-  const f = (k, l) => `<div><label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" value="${esc(k === "ry" ? (p.ry || 0) + "°" : fmt(p[k]))}"></div>`;
-  $("ed").innerHTML = `<div class="g2"><div><label for="f_name">Name</label><input id="f_name" data-k="name" value="${esc(p.name)}"></div><div><label for="f_mat">Material</label><select id="f_mat" data-k="mat">${mats().map((m) => `<option value="${esc(m.id)}"${m.id === p.mat ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select></div></div>
-    <div class="g3" style="margin-top:8px">${f("w", p.shape === "cyl" ? "Diameter" : "Width (left–right)")}${f("h", "Height")}${p.shape === "cyl" ? "<div></div>" : f("d", "Depth (front–back)")}</div>
+  const f = (k, l) => `<div><label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" value="${esc(/^r[xyz]$/.test(k) ? (p[k] || 0) + "°" : fmt(p[k]))}"></div>`;
+  const sh = p.shape || "box", dimRow = sh === "blade" ? f("h", "Length") + f("w", "Root width") + f("d", "Tip width") : sh !== "box" ? f("w", "Diameter") + f("h", "Length") + "<div></div>" : f("w", "Width (left–right)") + f("h", "Height") + f("d", "Depth (front–back)");
+  const shapes = [["box", "Box"], ["cyl", "Round: pipe, post, disc"], ["blade", "Blade cut from pipe"], ["tee", "Tee fitting"], ["elbow", "Elbow fitting"]];
+  $("ed").innerHTML = `<div class="g2"><div><label for="f_name">Name</label><input id="f_name" data-k="name" value="${esc(p.name)}"></div><div><label for="f_mat">Material</label><select id="f_mat" data-k="mat">${matOpts(p.mat)}</select></div></div>
+    <div class="g3" style="margin-top:8px">${dimRow}</div>
     <div class="g3" style="margin-top:8px">${f("x", "Across")}${f("y", "Up (centre)")}${f("z", "Forward")}</div>
-    <div class="g3" style="margin-top:8px">${f("ry", "Turn")}<div><label for="f_shape">Shape</label><select id="f_shape" data-k="shape"><option value="box"${p.shape !== "cyl" ? " selected" : ""}>Box</option><option value="cyl"${p.shape === "cyl" ? " selected" : ""}>Round</option></select></div><div></div></div>
-    <div class="row" style="margin-top:10px"><button data-a="rot">Turn 90°</button><button data-a="dup">Duplicate</button><button data-a="mir">Mirror copy</button><button data-a="arr">Repeat…</button><button data-a="floor">Sit on floor</button><button data-a="del">Delete</button></div>
+    <div class="g3" style="margin-top:8px">${f("ry", "Turn")}${f("rx", "Tip forward")}${f("rz", "Lean sideways")}</div>
+    <div style="margin-top:8px"><label for="f_shape">Shape</label><select id="f_shape" data-k="shape">${shapes.map(([v, l]) => `<option value="${v}"${v === sh ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+    ${sh === "blade" ? `<p class="note" style="margin:6px 0 0">Cut from ${esc(mat(p.mat).name)}; the blade's curve is the pipe's. Root is the hub end. Pick a bigger pipe for a flatter blade.</p>` : ""}
+    <div class="row" style="margin-top:10px"><button data-a="rot">Turn 90°</button><button data-a="tip">Tip 90°</button><button data-a="dup">Duplicate</button><button data-a="mir">Mirror copy</button><button data-a="arr">Repeat…</button><button data-a="floor">Sit on floor</button><button data-a="del">Delete</button></div>
     <form id="arrF" hidden class="row" style="margin-top:8px"><input id="arrN" value="3" style="width:5em" aria-label="How many more copies"><select id="arrAx" style="width:auto" aria-label="Direction"><option value="x">across</option><option value="z">forward</option><option value="y">up</option></select><input id="arrS" value="6" style="width:6em" aria-label="Spacing, centre to centre"><button class="pri">Make copies</button></form>`;
 }
 // ---------- events
@@ -317,19 +470,27 @@ $("opts").addEventListener("click", (e) => { const b = e.target.closest("button"
   else if (b.id === "delO") { if (b.dataset.sure) change(() => { S.options.splice(S.cur, 1); S.cur = Math.max(0, S.cur - 1); }); else { b.dataset.sure = 1; b.textContent = "Tap again to remove"; } } });
 $("parts").addEventListener("click", (e) => { const d = e.target.closest("[data-p]"); if (d) { sel = d.dataset.p; render(); } });
 $("ed").addEventListener("change", (e) => { const k = e.target.dataset.k; if (!k) return; const p = opt().parts.find((q) => q.id === sel); if (!p) return; let v = e.target.value;
-  if (k === "ry") { v = parseFloat(v); if (!isFinite(v)) return render(); } else if (["w", "h", "d", "x", "y", "z"].includes(k)) { v = parseLen(v); if (!isFinite(v) || (["w", "h", "d"].includes(k) && v <= 0)) { toast("Try a size like 36, 3 1/2 or 4' 6"); return render(); } }
-  change(() => { if (k === "h") p.y += (v - p.h) / 2; if (k === "mat") { const m = mat(v); if (m.kind === "board" || m.kind === "each") { const d = [p.w, p.h, p.d], ix = [0, 1, 2].sort((a, b) => d[a] - d[b]); const nd = d.slice(); nd[ix[0]] = m.t; if (m.w) nd[ix[1]] = m.w; if (m.l) nd[ix[2]] = m.l; if (nd[1] !== p.h) p.y += (nd[1] - p.h) / 2; [p.w, p.h, p.d] = nd; } else if (m.t) { const d = [p.w, p.h, p.d], i = d.indexOf(Math.min(...d)); d[i] = m.t; [p.w, p.h, p.d] = d; } }
-    p[k] = v; if (k === "shape" && v === "cyl") p.d = p.w; }); });
+  if (/^r[xyz]$/.test(k)) { v = parseFloat(v); if (!isFinite(v)) return render(); v = ((v % 360) + 360) % 360; } else if (["w", "h", "d", "x", "y", "z"].includes(k)) { v = parseLen(v); if (!isFinite(v) || (["w", "h", "d"].includes(k) && v <= 0)) { toast("Try a size like 36, 3 1/2 or 4' 6"); return render(); } }
+  change(() => { if (k === "h" && !p.rx && !p.rz) p.y += (v - p.h) / 2;
+    if (k === "shape" && v === "blade" && p.shape !== "blade") { const od = mat(p.mat).t || 4.5; p.w = Math.round(od * 0.65 * 8) / 8; p.d = Math.round(p.w * 0.4 * 8) / 8; if (p.h < 6) p.h = 18; }
+    else if (k === "shape" && v !== "box") p.d = p.w;
+    if (k === "mat") { const m = mat(v); if (m.shape) { p.shape = m.shape; p.w = p.d = m.t; p.h = m.l; } else if (m.kind === "pipe") { if (p.shape !== "blade") { if (!p.shape || p.shape === "box") p.shape = "cyl"; p.w = p.d = m.t; } } else if (m.kind === "board" || m.kind === "each") { const d = [p.w, p.h, p.d], ix = [0, 1, 2].sort((a, b) => d[a] - d[b]); const nd = d.slice(); nd[ix[0]] = m.t; if (m.w) nd[ix[1]] = m.w; if (m.l) nd[ix[2]] = m.l; if (nd[1] !== p.h) p.y += (nd[1] - p.h) / 2; [p.w, p.h, p.d] = nd; } else if (m.t) { const d = [p.w, p.h, p.d], i = d.indexOf(Math.min(...d)); d[i] = m.t; [p.w, p.h, p.d] = d; } }
+    p[k] = v; }); });
 $("ed").addEventListener("click", (e) => { const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return; const ps = opt().parts, p = ps.find((q) => q.id === sel); if (!p) return;
   if (a === "arr") { $("arrF").hidden = false; return; }
-  change(() => { if (a === "rot") { p.ry = ((p.ry || 0) + 90) % 360; } if (a === "dup") { const c = { ...p, id: uid(), z: p.z + p.d + 1 }; ps.push(c); sel = c.id; } if (a === "mir") { const c = { ...p, id: uid(), x: -p.x, ry: -(p.ry || 0) }; if (Math.abs(p.x) < 0.01) c.z = -p.z; ps.push(c); sel = c.id; }
-    if (a === "floor") p.y = p.h / 2; if (a === "del") { ps.splice(ps.indexOf(p), 1); sel = null; } }); });
+  change(() => { if (a === "rot") { p.ry = ((p.ry || 0) + 90) % 360; } if (a === "tip") { p.rx = ((p.rx || 0) + 90) % 360; } if (a === "dup") { const c = { ...p, id: uid(), z: p.z + p.d + 1 }; ps.push(c); sel = c.id; } if (a === "mir") { const c = { ...p, id: uid(), x: -p.x, ry: (360 - (p.ry || 0)) % 360, rz: (360 - (p.rz || 0)) % 360 }; if (Math.abs(p.x) < 0.01) c.z = -p.z; ps.push(c); sel = c.id; }
+    if (a === "floor") p.y -= bounds([p])[1]; if (a === "del") { ps.splice(ps.indexOf(p), 1); sel = null; } }); });
 $("ed").addEventListener("submit", (e) => { e.preventDefault(); const p = opt().parts.find((q) => q.id === sel), n = Math.min(100, parseInt($("arrN").value) || 0), ax = $("arrAx").value, sp = parseLen($("arrS").value); if (!p || !n || !isFinite(sp)) return;
   change(() => { for (let i = 1; i <= n; i++) opt().parts.push({ ...p, id: uid(), [ax]: p[ax] + i * sp }); }); });
 $("add").onclick = () => change(() => { const m = mat($("addMat").value), b = opt().parts.length ? bounds(opt().parts) : [0, 0, 0, 0, 0, 0];
-  let w = 24, h = m.t || 1.5, d = m.w || 12; if (m.kind === "each") { w = m.l; d = m.w; } if (m.kind === "sheet") { w = 24; d = 24; } if (m.kind === "pipe") { w = m.t; h = 36; d = m.t; }
-  const p = P("New " + m.name.toLowerCase(), m.id, w, h, d, b[3] + w / 2 + 6, h / 2, 0, 0, m.kind === "pipe" ? "cyl" : "box"); opt().parts.push(p); sel = p.id; });
+  let w = 24, h = m.t || 1.5, d = m.w || 12, shape = "box"; if (m.shape) { w = d = m.t; h = m.l; shape = m.shape; } else if (m.kind === "each") { w = m.l; d = m.w; } if (m.kind === "sheet") { w = 24; d = 24; } if (m.kind === "pipe") { w = m.t; h = 36; d = m.t; shape = "cyl"; }
+  const p = P("New " + m.name.toLowerCase(), m.id, w, h, d, b[3] + w / 2 + 6, h / 2, 0, 0, shape); opt().parts.push(p); sel = p.id; });
 $("buy").addEventListener("change", (e) => { const id = e.target.dataset.price; if (!id) return; const v = parseFloat(String(e.target.value).replace(/[$,]/g, "")); if (!isFinite(v) || v < 0) return render(); change(() => { S.prices = { ...(S.prices || {}), [id]: v }; }); });
+$("wIn").addEventListener("change", (e) => { const k = e.target.dataset.w; if (!k) return; const v = parseFloat(e.target.value);
+  if (k === "mode") return change(() => { const m = e.target.value; S.wind = { ...(S.wind || {}), mode: m, tsr: m === "pump" ? 1.5 : 4, eff: m === "pump" ? 10 : 15 }; });
+  if (k === "n") return isFinite(v) ? setBlades(v) : render(); if (!isFinite(v) || v <= 0 || (k === "eff" && v > 59)) { toast(k === "eff" ? "Efficiency can't pass 59% (the Betz limit)" : "Type a number above 0"); return render(); }
+  change(() => { S.wind = { ...(S.wind || {}), [k]: v }; }); });
+$("spin").onclick = () => { if (!R) return; R.spin = !R.spin; $("spin").textContent = R.spin ? "Stop" : "Spin"; };
 $("pname").addEventListener("change", (e) => change(() => { S.name = e.target.value.trim() || "Untitled"; }));
 $("oname").addEventListener("change", (e) => change(() => { opt().name = e.target.value.trim() || "Option"; }));
 $("notes").addEventListener("input", (e) => { S.notes = e.target.value; persist(); });
@@ -337,7 +498,7 @@ $("undo").onclick = () => { const u = undo.pop(); if (!u) return toast("Nothing 
 $("tpl").onchange = (e) => { const k = e.target.value; e.target.value = ""; if (!k) return; change(() => { S = fresh(k); sel = null; R && (R.fit = true); }); toast("Started a new " + TEMPLATES[k].label.toLowerCase() + ". Undo brings back the last one."); };
 $("mform").addEventListener("submit", (e) => { e.preventDefault(); const k = $("mKind").value, t = parseLen($("mT").value), w = parseLen($("mW").value), pr = parseFloat($("mP").value);
   if (!$("mName").value.trim() || !isFinite(t) || !isFinite(pr)) return toast("Give it a name, a thickness and a price");
-  change(() => { S.custom = (S.custom || []).concat({ id: "u" + uid(), name: $("mName").value.trim(), kind: k, t, w: isFinite(w) ? w : undefined, l: k === "each" && isFinite(w) ? w : undefined, price: pr, color: "#b48a64" }); }); toast("Added. Pick it in the Add list or a part's Material."); e.target.reset(); });
+  change(() => { S.custom = (S.custom || []).concat({ id: "u" + uid(), name: $("mName").value.trim(), kind: k, t, w: isFinite(w) ? w : undefined, l: k === "each" && isFinite(w) ? w : undefined, price: pr, color: "#b48a64", group: "Your materials" }); }); toast("Added. Pick it in the Add list or a part's Material."); e.target.reset(); });
 const slug = (s) => (s || "project").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 async function offer(name, blob) { const dl = await Promise.resolve(window.claude?.use?.("downloads")).catch(() => null); if (!dl) return toast("Saving files isn't available in this view"); try { await dl.save({ filename: name, data: blob }); toast("Saved " + name); } catch (e) { if (e && e.code !== "declined") toast("Couldn't save: " + (e.message || e.code)); } }
 $("save").onclick = () => offer(slug(S.name) + "_prototype.json", new Blob([JSON.stringify(S, null, 1)], { type: "application/json" }));
@@ -353,10 +514,11 @@ $("pdf").onclick = async () => {
   y += 380; const list = cutList(), buy = buying(list), row = (cells, xs, bold) => { x.font = `${bold ? 600 : 400} 19px Barlow, sans-serif`; x.fillStyle = bold ? "#66696a" : "#22292d"; cells.forEach((t, i) => { x.textAlign = xs[i] < 0 ? "right" : "left"; x.fillText(t, Math.abs(xs[i]), y); }); x.textAlign = "left"; y += 28; };
   x.font = '700 30px "Barlow Condensed", sans-serif'; x.fillStyle = "#22292d"; x.fillText("Cut list", M, y); y += 40; const cx = [-(M + 40), M + 60, M + 520, -(M + CW)];
   row(["Qty", "Part", "Material", "T × W × L"], cx, true);
-  for (const r of list) { if (y > H - M - 260) break; row([String(r.qty), [...r.names].join(", ").slice(0, 40), r.m.name, r.dims.length === 2 ? `⌀${fmt(r.dims[0])} × ${fmtFt(r.dims[1])}` : r.dims.map((d, i) => i === 2 ? fmtFt(d) : fmt(d)).join(" × ")], cx); }
+  for (const r of list) { if (y > H - M - 300) break; row([String(r.qty), [...r.names].join(", ").slice(0, 40), r.m.name.slice(0, 30), r.txt], cx); }
   y += 18; x.font = '700 30px "Barlow Condensed", sans-serif'; x.fillStyle = "#22292d"; x.fillText("Shopping list", M, y); y += 40; const bx = [M, M + 380, -(M + CW)];
   for (const r of buy) row([r.qty, r.m.name, money(r.cost)], bx);
   x.fillStyle = "#22292d"; x.fillRect(M, y + 4, CW, 2); y += 16; x.font = '700 28px "Barlow Condensed", sans-serif'; x.fillText("Materials, before tax", M, y); x.textAlign = "right"; x.fillStyle = "#d4570f"; x.fillText(money(buy.reduce((a, b) => a + b.cost, 0)), M + CW, y); x.textAlign = "left";
+  if (windLine) { y += 48; x.font = '600 19px Barlow, sans-serif'; x.fillStyle = "#22292d"; x.fillText("Wind check: " + windLine, M, y); y -= 10; }
   if (S.notes) { y += 52; x.font = '400 18px Barlow, sans-serif'; x.fillStyle = "#66696a"; for (const ln of S.notes.split("\n").slice(0, 6)) { x.fillText(ln.slice(0, 110), M, y); y += 24; } }
   const jpg = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.92)); offer(slug(S.name) + "_cut_sheet.pdf", pdfOf(new Uint8Array(await jpg.arrayBuffer()), W, H));
 };
