@@ -197,7 +197,7 @@ const MATS = [
 for (const [n, k, od, pr] of [["½″", "12", 0.84, 0.6], ["¾″", "34", 1.05, 0.85], ["1″", "1", 1.315, 1.25], ["1¼″", "114", 1.66, 1.6], ["1½″", "112", 1.9, 1.9], ["2″", "2", 2.375, 2.6], ["3″", "3", 3.5, 4.8], ["4″", "4", 4.5, 6.5], ["6″", "6", 6.625, 12]])
   MATS.push({ id: "pvc" + k, name: `${n} PVC pipe`, kind: "pipe", t: od, price: pr, color: "#ecebe6", stock: [24, 60, 120], group: "PVC pipe" });
 // PVC fittings: size, pipe OD, socket depth, elbow price (about)
-for (const [n, k, od, dp, pr] of [["¾″", "34", 1.05, 1, 1.3], ["1″", "1", 1.315, 1.125, 2.2], ["1½″", "112", 1.9, 1.375, 4.2], ["2″", "2", 2.375, 1.5, 5.8], ["3″", "3", 3.5, 1.875, 15]]) {
+for (const [n, k, od, dp, pr] of [["¾″", "34", 1.05, 1, 1.3], ["1″", "1", 1.315, 1.125, 2.2], ["1¼″", "114", 1.66, 1.25, 3.2], ["1½″", "112", 1.9, 1.375, 4.2], ["2″", "2", 2.375, 1.5, 5.8], ["3″", "3", 3.5, 1.875, 15]]) {
   const so = +(od * 1.12 + 0.2).toFixed(3), arm = dp + od * 0.55, f = (id, nm, shape, l, p) => MATS.push({ id: id + k, name: `${n} PVC ${nm}`, kind: "each", shape, t: so, l: +l.toFixed(3), price: +p.toFixed(2), color: "#f4f3ee", group: "PVC fittings" });
   f("el", "90° elbow", "elbow", 2 * arm, pr); f("tee", "tee", "tee", 2 * arm, pr * 1.35); f("cpl", "coupling", "cyl", 2 * dp + 0.2, pr * 0.6); f("cap", "cap", "cyl", dp + 0.3, pr * 0.6); }
 MATS.push({ id: "fl112", name: "1½″ PVC floor flange", kind: "each", shape: "cyl", t: 5, l: 1.2, price: 9, color: "#f4f3ee", group: "PVC fittings" },
@@ -208,6 +208,7 @@ MATS.push({ id: "fl112", name: "1½″ PVC floor flange", kind: "each", shape: "
   { id: "hose12", name: "½″ vinyl hose", kind: "pipe", t: 0.625, price: 1.1, stock: [120], color: "#cfe3e6", group: "Wind, pumps and motion" },
   { id: "rod14", name: "¼″ steel rod", kind: "pipe", t: 0.25, price: 1.5, stock: [36], color: "#8f979e", group: "Metal" },
   { id: "clamp", name: "C-clamp, 4″", kind: "each", t: 3, w: 2, l: 1, price: 8, color: "#8a3b2a", group: "Wind, pumps and motion" },
+  { id: "swivel", name: "Ball-bearing swivel, stainless", kind: "each", shape: "cyl", t: 0.5, l: 1.2, price: 6, color: "#c4c7ca", group: "Wind, pumps and motion" },
   { id: "rect", name: "Blocking diode or bridge rectifier", kind: "each", t: 0.5, w: 1, l: 1, price: 6, color: "#33373b", group: "Wind, pumps and motion" });
 const groupOf = (m) => m.group || ({ board: "Lumber", sheet: "Sheets", each: "Block and slab", sqft: "Block and slab", pipe: "Metal" })[m.kind] || "Other";
 const D2R = Math.PI / 180;
@@ -250,7 +251,17 @@ const TEMPLATES = {
     for (let k = 0; k < 6; k++) { const a = k * 60, D = 0.5 + 3; p.push(R(P("Blade", "pvc3", 1.75, 6, 1, -D * Math.sin(a * D2R), ax + D * Math.cos(a * D2R), hubZ + 0.15, 0, "blade"), 0, a)); }
     p.push(C("Crank pin", "rod14", 0.75, 0, ax + 0.5, -2.95, 90)); const top = 4.5, rodTop = ax - 0.5; p.push(P("Pump", "pump", 2, 3, 2, 0, 3, -2.9), C("Push rod (crank to pump)", "rod14", rodTop - top, 0, (rodTop + top) / 2, -2.9));
     p.push(C("Suction hose (to the bilge)", "hose12", 15.5, 0.6, 1.5 - 7.75, -2.9), C("Discharge hose (over the side)", "hose12", 23, 12.5, 4, -2.9, 0, 90));
-    return { name: "Dinghy bilge pump windmill", parts: p, wind: { mode: "pump", tsr: 1.5, eff: 10, lift: 24, vol: 10 }, notes: "How it works: wind turns 6 blades on a ¼″ shaft running in two bearings through the 1″ tee. A crank disc on the back of the shaft moves the push rod up and down once per turn, working the pump. Suction hose goes to the lowest point of the bilge, discharge hose over the side.\nFacing: a dinghy on a mooring or painter swings bow to the wind, so the head is fixed facing the bow and needs no tail. Tied alongside a dock, it would need a tail and a turning sleeve.\nBlades: 6 cut from 3″ PVC pipe; wide tips and a low tip-speed ratio give the torque a pump needs to start.\nCrank: drill the crank pin ½″ off centre for a 1″ stroke; match it to the pump's stroke.\nMounting: the clamp block sits on the thwart, held by 2 C-clamps; the tower goes 1″ into a hole in the block.\nUse stainless or galvanized hardware; it lives in salt air." }; } },
+    const b = [], Y = (o) => Object.assign(o, { yaw: true }), a4 = M("tee114").l / 2, ay = 20 - 1.25 + a4, back = -(a4 - 1.25 + 3);
+    b.push(P("Thwart clamp block", "c2x6", 10, 1.5, 5.5, 0, 0.75, 0), P("C-clamp", "clamp", 1, 3, 2, -4.5, 0.25, 0), P("C-clamp", "clamp", 1, 3, 2, 4.5, 0.25, 0));
+    b.push(C("Tower, lower (push rod runs inside)", "pvc1", 14.5, 0, 5.75, 0), F("Tower coupling (sleeve sits on it)", "cpl1", 0, 13, 0), C("Tower, upper (yaw pin)", "pvc1", 5.5, 0, 15.75, 0));
+    b.push(Y(C("Yaw sleeve (turns on the pin)", "pvc114", 5.75, 0, 17.125, 0)), Y(F("Head tee (turns to the wind)", "tee114", 0, ay, 0, 90, -90)));
+    b.push(Y(C("Shaft with bent-in crank", "rod14", 9, 0, ay, 1, 90)), Y(F("Front bearing", "flbr", 0, ay, a4 + 0.2, 90)), Y(F("Back bearing", "flbr", 0, ay, -a4 - 0.2, 90)), Y(C("Crank pin (bent in the shaft)", "rod14", 0.75, 0, ay + 0.5, 0, 90)));
+    b.push(Y(R(P("Hub", "hub", 2.5, 0.25, 2.5, 0, ay, 5.1, 0, "cyl"), 90)));
+    for (let k = 0; k < 6; k++) { const a = k * 60, D = 3.5; b.push(Y(R(P("Blade", "pvc3", 1.75, 6, 1, -D * Math.sin(a * D2R), ay + D * Math.cos(a * D2R), 5.25, 0, "blade"), 0, a))); }
+    b.push(Y(C("Tail tube", "pvc114", 3, 0, ay, back + 1.5, 90)), Y(F("Tail cap", "cap114", 0, ay, back + 0.5, 90)), Y(C("Tail boom", "pvc12", 12, 0, ay, back + 0.5 - 6, 90)), Y(P("Tail vane", "coro", 0.16, 6, 7, 0, ay + 1.5, back + 0.5 - 12 + 3.5)));
+    b.push(F("Swivel (lets the head turn without twisting the rod)", "swivel", 0, ay - 3.5, 0), C("Push rod (down the middle of the tower)", "rod14", ay - 0.6 + 1.5, 0, (ay - 0.6 - 1.5) / 2, 0));
+    b.push(P("Pump (under the thwart)", "pump", 2, 3, 2, 0, -3, 0), C("Suction hose (to the bilge)", "hose12", 10, 0.6, -9.5, 0), C("Discharge hose (over the side)", "hose12", 23, 12.5, -2.5, 0, 0, 90));
+    return { name: "Dinghy bilge pump windmill", options: [{ name: "A: fixed, faces the bow", parts: p }, { name: "B: turns to the wind", parts: b }], wind: { mode: "pump", tsr: 1.5, eff: 10, lift: 24, vol: 10 }, notes: "How it works: wind turns 6 blades on a ¼″ shaft running in two bearings through the 1″ tee. A crank disc on the back of the shaft moves the push rod up and down once per turn, working the pump. Suction hose goes to the lowest point of the bilge, discharge hose over the side.\nFacing the wind: option A is fixed facing the bow, for a dinghy on a mooring or painter, which swings bow to the wind. Option B turns by itself: the head sits on a 1¼″ sleeve that spins on a 1″ pin, and the tail vane swings it to face the wind. Its crank is bent into the shaft right above the tower, so the push rod runs down the middle of the tower and the head can turn all the way round; a swivel in the rod stops it twisting.\nGusts: the rotor just speeds up and slows down; the pump moves more or less water. In a storm, tie the blades to the tower.\nBlades: 6 cut from 3″ PVC pipe; wide tips and a low tip-speed ratio give the torque a pump needs to start.\nCrank: drill the crank pin ½″ off centre for a 1″ stroke; match it to the pump's stroke.\nMounting: the clamp block sits on the thwart, held by 2 C-clamps; the tower goes 1″ into a hole in the block.\nUse stainless or galvanized hardware; it lives in salt air." }; } },
   windmill: { label: "PVC windmill, 3′ rotor (makes power)", make: () => {
     const M = (id) => MATS.find((m) => m.id === id), R = (o, rx = 0, rz = 0) => Object.assign(o, { rx, rz });
     const C = (name, id, len, x, y, z, rx = 0) => R(P(name, id, M(id).t, len, M(id).t, x, y, z, 0, "cyl"), rx);
@@ -267,7 +278,7 @@ const TEMPLATES = {
   blank: { label: "Blank", make:() => ({ name: "New idea", parts: [P("Board", "c2x4", 36, 1.5, 3.5, 0, 0.75, 0)] }) },
 };
 for (const [k, t] of Object.entries(TEMPLATES)) $("tpl").insertAdjacentHTML("beforeend", `<option value="${k}">${esc(t.label)}</option>`);
-const fresh = (k = "bench") => { const t = TEMPLATES[k].make(); return { v: 1, name: t.name, notes: t.notes || "", wind: t.wind, prices: {}, custom: [], cur: 0, options: [{ name: "Option A", parts: t.parts }] }; };
+const fresh = (k = "bench") => { const t = TEMPLATES[k].make(); return { v: 1, name: t.name, notes: t.notes || "", wind: t.wind, prices: {}, custom: [], cur: 0, options: t.options || [{ name: "Option A", parts: t.parts }] }; };
 let S = fresh(), sel = null, undo = [];
 const opt = () => S.options[S.cur], mats = () => MATS.concat(S.custom || []), mat = (id) => mats().find((m) => m.id === id) || MATS[0];
 const price = (m) => (S.prices && S.prices[m.id] != null ? S.prices[m.id] : m.price);
@@ -310,10 +321,12 @@ function init3d() {
   sc.add(new THREE.HemisphereLight(0xffffff, 0x8a7f70, 0.75)); const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(80, 140, 100); sc.add(sun);
   const grid = new THREE.GridHelper(240, 20, 0xb9ad9a, 0xd3c9b8); sc.add(grid);
   const grp = new THREE.Group(); sc.add(grp); const water = new THREE.Group(); sc.add(water);
-  R = { r, sc, cam, ctl, grp, grid, water, fit: true, drops: [], dropAcc: 0, dropRate: 20, dropGeo: new THREE.SphereGeometry(0.3, 10, 8), dropMat: new THREE.MeshStandardMaterial({ color: 0x3d8fd1, roughness: 0.2 }) };
+  R = { r, sc, cam, ctl, grp, grid, water, fit: true, drops: [], dropAcc: 0, dropRate: 20, dropGeo: new THREE.SphereGeometry(0.3, 10, 8), dropMat: new THREE.MeshStandardMaterial({ color: 0x3d8fd1, roughness: 0.2 }), windT: 0, yawA: 0, gust: 1, arrow: new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 12, 0xd4570f, 4, 2.6) }; sc.add(R.arrow); R.arrow.visible = false;
   const size = () => { const w = st.clientWidth, h = st.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; new ResizeObserver(size).observe(st); size();
-  let last = performance.now(); const loop = (t) => { const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; if (R.spin && R.rg) { R.spinA = (R.spinA || 0) - dt * R.spinRate; R.rg.rotation.z = R.spinA; if (R.rodG) R.rodG.position.y = R.rodY0 + R.pinR * Math.cos(R.spinA);
-      if (R.spout) { R.dropAcc += dt * R.dropRate; while (R.dropAcc >= 1) { R.dropAcc--; const m = new THREE.Mesh(R.dropGeo, R.dropMat), e = R.spout.end, d = R.spout.dir; m.position.set(e[0] + (Math.random() - 0.5) * 0.3, e[1] + (Math.random() - 0.5) * 0.3, e[2] + (Math.random() - 0.5) * 0.3); m.userData.v = [d[0] * 14 + (Math.random() - 0.5) * 2, d[1] * 14 + Math.random() * 2, d[2] * 14 + (Math.random() - 0.5) * 2]; R.water.add(m); R.drops.push(m); } } }
+  let last = performance.now(); const loop = (t) => { const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; if (R.spin && R.rg) { R.windT += dt; const T = R.windT, wd = (Math.sin(T * 0.33) * 50 + Math.sin(T * 0.83 + 1) * 22) * D2R; R.gust = 0.75 + 0.25 * Math.sin(T * 1.3) + 0.15 * Math.sin(T * 2.9);
+      if (R.yg) { R.yawA += (wd - R.yawA) * Math.min(1, dt * 1.6); R.yg.rotation.y = R.yawA; } if (R.arrow.visible) { const s = Math.sin(wd), c = Math.cos(wd), a = R.arrowAt, L = 8 + 8 * R.gust; R.arrow.position.set(a[0] + s * (R.arrowR + L), a[1], a[2] + c * (R.arrowR + L)); R.arrow.setDirection(new THREE.Vector3(-s, 0, -c)); R.arrow.setLength(L, 4, 2.6); }
+      R.spinA = (R.spinA || 0) - dt * R.spinRate * R.gust; R.rg.rotation.z = R.spinA; if (R.rodG) R.rodG.position.y = R.rodY0 + R.pinR * Math.cos(R.spinA);
+      if (R.spout) { R.dropAcc += dt * R.dropRate * R.gust; while (R.dropAcc >= 1) { R.dropAcc--; const m = new THREE.Mesh(R.dropGeo, R.dropMat), e = R.spout.end, d = R.spout.dir; m.position.set(e[0] + (Math.random() - 0.5) * 0.3, e[1] + (Math.random() - 0.5) * 0.3, e[2] + (Math.random() - 0.5) * 0.3); m.userData.v = [d[0] * 14 + (Math.random() - 0.5) * 2, d[1] * 14 + Math.random() * 2, d[2] * 14 + (Math.random() - 0.5) * 2]; R.water.add(m); R.drops.push(m); } } }
     for (let i = R.drops.length - 1; i >= 0; i--) { const m = R.drops[i], v = m.userData.v; v[1] -= 160 * dt; m.position.x += v[0] * dt; m.position.y += v[1] * dt; m.position.z += v[2] * dt; if (m.position.y < R.floor) { R.water.remove(m); R.drops.splice(i, 1); } } ctl.update(); r.render(sc, cam); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   let down = null; r.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   r.domElement.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const rc = new THREE.Raycaster(), b = r.domElement.getBoundingClientRect();
@@ -339,15 +352,18 @@ function build3d() {
   if (!R) return; const { grp } = R; grp.traverse((o) => o.geometry && o.geometry.dispose()); grp.clear();
   const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
   R.sc.background = new THREE.Color(dark ? 0x121516 : 0xe9e1d2);
-  const rt = rotorInfo(), G3 = {}; R.rg = null; if (rt) { R.rg = new THREE.Group(); R.rg.position.set(...rt.c); R.rg.rotation.z = R.spinA || 0; grp.add(R.rg); }
+  const rt = rotorInfo(), G3 = {}, ps0 = opt().parts, pinP = ps0.some((p) => p.yaw) && (ps0.find((p) => !p.yaw && /yaw pin/i.test(p.name)) || ps0.find((p) => !p.yaw && /tower/i.test(p.name)) || { x: 0, z: 0 });
+  const piv = pinP ? [pinP.x, 0, pinP.z] : [0, 0, 0]; R.yg = null; if (pinP) { R.yg = new THREE.Group(); R.yg.position.set(...piv); R.yg.rotation.y = R.yawA || 0; grp.add(R.yg); }
+  const rotYaw = rt && R.yg && rt.bl[0].yaw; R.rg = null; if (rt) { R.rg = new THREE.Group(); R.rg.position.set(rt.c[0] - (rotYaw ? piv[0] : 0), rt.c[1], rt.c[2] - (rotYaw ? piv[2] : 0)); R.rg.rotation.z = R.spinA || 0; (rotYaw ? R.yg : grp).add(R.rg); }
+  R.arrow.visible = !!(rt && R.yg); if (rt) { R.arrowAt = [piv[0], rt.c[1], piv[2]]; R.arrowR = rt.rad + 14; } if (R.arrow.visible) { const sn = Math.sin(R.yawA), cs = Math.cos(R.yawA), a = R.arrowAt, L = 14; R.arrow.position.set(a[0] + sn * (R.arrowR + L), a[1], a[2] + cs * (R.arrowR + L)); R.arrow.setDirection(new THREE.Vector3(-sn, 0, -cs)); R.arrow.setLength(L, 4, 2.6); }
   for (const p of opt().parts) {
-    const m = mat(p.mat), on = p.id === sel, inR = rt && rt.ids.has(p.id), g = new THREE.Group(), o = inR ? rt.c : [0, 0, 0];
+    const m = mat(p.mat), on = p.id === sel, inR = rt && rt.ids.has(p.id), inY = !inR && p.yaw && R.yg, g = new THREE.Group(), o = inR ? rt.c : inY ? piv : [0, 0, 0];
     g.position.set(p.x - o[0], p.y - o[1], p.z - o[2]); g.rotation.set((p.rx || 0) * D2R, (p.ry || 0) * D2R, (p.rz || 0) * D2R, "ZYX");
     const mt = new THREE.MeshStandardMaterial({ color: on ? 0xff8a47 : m.color, roughness: 0.85, metalness: m.kind === "pipe" && !m.stock ? 0.4 : 0, side: p.shape === "blade" ? THREE.DoubleSide : THREE.FrontSide });
     const lm = new THREE.LineBasicMaterial({ color: on ? 0xd4570f : 0x3a332b, transparent: true, opacity: 0.55 });
     for (const [geo, pos, rot] of geoms(p)) { const mesh = new THREE.Mesh(geo, mt); if (pos) mesh.position.set(...pos); if (rot) mesh.rotation.set(...rot); mesh.userData.id = p.id; g.add(mesh);
       const ed = new THREE.LineSegments(new THREE.EdgesGeometry(geo, !p.shape || p.shape === "box" ? 1 : 20), lm); ed.position.copy(mesh.position); ed.rotation.copy(mesh.rotation); g.add(ed); }
-    (inR ? R.rg : grp).add(g); G3[p.id] = g;
+    (inR ? R.rg : inY ? R.yg : grp).add(g); G3[p.id] = g;
   }
   animParts(rt, G3);
   if (R.fit && opt().parts.length) { const b = bounds(opt().parts), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], s = Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]);
