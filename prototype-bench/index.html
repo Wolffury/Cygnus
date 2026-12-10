@@ -793,33 +793,45 @@ $("save").onclick = () => offer(slug(S.name) + "_prototype.json", new Blob([JSON
 $("open").onclick = () => $("file").click();
 $("file").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.options)) throw 0; change(() => { S = d; S.cur = Math.min(S.cur || 0, S.options.length - 1); sel = null; R && (R.fit = true); }); toast("Opened " + f.name); } catch { toast("That file isn't a Prototype Bench project"); } };
 // ---------- cut sheet PDF: one letter page, drawings + cut list + shopping list
+// multi-page letter canvases at 150 dpi: a pager that starts a new page when the next block won't fit, wraps table cells, repeats table heads and numbers the pages
+function pager(sub) { const D = 150, W = 8.5 * D, H = 11 * D, M = 0.6 * D, CW = W - 2 * M, ink = "#22292d", mut = "#66696a", acc = "#d4570f", P = { W, H, M, CW, ink, mut, acc, pages: [], x: null, y: 0, sub };
+  const date = new Date().toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
+  P.add = () => { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.textBaseline = "top"; P.pages.push(cv); P.x = x;
+    if (P.pages.length === 1) { x.fillStyle = ink; x.font = '700 44px "Barlow Condensed", sans-serif'; x.fillText(S.name, M, M); x.font = '500 20px Barlow, sans-serif'; x.fillStyle = mut; x.fillText(`${opt().name} · ${sub} · ${date}`, M, M + 52); P.y = M + 96; }
+    else { x.fillStyle = mut; x.font = '500 18px Barlow, sans-serif'; x.fillText(`${S.name} · ${opt().name} · ${sub} (continued)`, M, M - 20); P.y = M + 20; } return x; };
+  P.need = (h) => { if (!P.x || P.y + h > H - M - 30) { P.add(); return true; } return false; };
+  P.h2 = (t) => { P.need(40 + 60); P.x.fillStyle = ink; P.x.font = '700 30px "Barlow Condensed", sans-serif'; P.x.fillText(t, M, P.y); P.y += 42; };
+  P.para = (t, font = '400 18px Barlow, sans-serif', color = mut, lh = 25) => { P.x.font = font; for (const ln of wrapText(P.x, t, CW)) { P.need(lh); P.x.font = font; P.x.fillStyle = color; P.x.fillText(ln, M, P.y); P.y += lh; } };
+  // cols: [{x, w, right}], rows: arrays of strings
+  P.table = (cols, head, rows, lh = 24) => { const fh = '600 18px Barlow, sans-serif', fb = '400 18px Barlow, sans-serif';
+    const drawHead = () => { P.x.font = fh; P.x.fillStyle = mut; head.forEach((t, i) => { const c = cols[i]; P.x.textAlign = c.right ? "right" : "left"; P.x.fillText(t, c.right ? c.x + c.w : c.x, P.y); }); P.x.textAlign = "left"; P.y += 26; P.x.fillStyle = ink; P.x.fillRect(M, P.y - 4, CW, 2); P.y += 4; };
+    drawHead();
+    for (const r of rows) { P.x.font = fb; const cells = r.map((t, i) => wrapText(P.x, String(t), cols[i].w)), n = Math.max(1, ...cells.map((c) => c.length)), h = n * lh + 6;
+      if (P.need(h)) drawHead(); P.x.font = fb; P.x.fillStyle = ink;
+      cells.forEach((ls, i) => { const c = cols[i]; P.x.textAlign = c.right ? "right" : "left"; ls.forEach((ln, j) => P.x.fillText(ln, c.right ? c.x + c.w : c.x, P.y + j * lh)); }); P.x.textAlign = "left";
+      P.y += h; P.x.fillStyle = "#e6dfd2"; P.x.fillRect(M, P.y - 4, CW, 1); } };
+  P.finish = async () => { const n = P.pages.length; P.pages.forEach((cv, i) => { const x = cv.getContext("2d"); x.textBaseline = "top"; x.font = '500 16px Barlow, sans-serif'; x.fillStyle = mut; x.textAlign = "right"; x.fillText(`Page ${i + 1} of ${n}`, M + CW, H - M + 10); x.textAlign = "left"; });
+    const out = []; for (const cv of P.pages) out.push([new Uint8Array(await (await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92))).arrayBuffer()), W, H]); return pdfPages(out); };
+  return P; }
 $("pdf").onclick = async () => {
-  const D = 150, W = 8.5 * D, H = 11 * D, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), M = 0.6 * D, CW = W - 2 * M;
-  const cs = { color: "#22292d", getPropertyValue: (k) => ({ "--acc": "#d4570f", "--line": "#cfc5b4", "--panel": "#ffffff" })[k] || "" };
-  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = "#22292d"; x.font = '700 44px "Barlow Condensed", sans-serif'; x.textBaseline = "top"; x.fillText(S.name, M, M);
-  x.font = '500 20px Barlow, sans-serif'; x.fillStyle = "#66696a"; x.fillText(`${opt().name} · cut sheet · ${new Date().toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })}`, M, M + 52);
-  let y = M + 96; const vw = (CW - 40) / 3; [["F", "Front"], ["S", "Side"], ["T", "Top"]].forEach(([k, l], i) => { x.save(); x.translate(M + i * (vw + 20), y); x.font = '700 22px "Barlow Condensed", sans-serif'; x.fillStyle = "#22292d"; x.fillText(l, 0, 0); x.translate(0, 30); x.font = '600 14px "Barlow Condensed", sans-serif'; drawViewInto(x, vw, 330, k, cs); x.restore(); });
-  y += 380; const list = cutList(), buy = buying(list), row = (cells, xs, bold) => { x.font = `${bold ? 600 : 400} 19px Barlow, sans-serif`; x.fillStyle = bold ? "#66696a" : "#22292d"; cells.forEach((t, i) => { x.textAlign = xs[i] < 0 ? "right" : "left"; x.fillText(t, Math.abs(xs[i]), y); }); x.textAlign = "left"; y += 28; };
-  x.font = '700 30px "Barlow Condensed", sans-serif'; x.fillStyle = "#22292d"; x.fillText("Cut list", M, y); y += 40; const cx = [-(M + 40), M + 60, M + 520, -(M + CW)];
-  row(["Qty", "Part", "Material", "T × W × L"], cx, true);
-  for (const r of list) { if (y > H - M - 300) break; row([String(r.qty), [...r.names].join(", ").slice(0, 40), r.m.name.slice(0, 30), r.txt], cx); }
-  y += 18; x.font = '700 30px "Barlow Condensed", sans-serif'; x.fillStyle = "#22292d"; x.fillText("Shopping list", M, y); y += 40; const bx = [M, M + 380, -(M + CW)];
-  for (const r of buy) row([r.qty, r.m.name, money(r.cost)], bx);
-  x.fillStyle = "#22292d"; x.fillRect(M, y + 4, CW, 2); y += 16; x.font = '700 28px "Barlow Condensed", sans-serif'; x.fillText("Materials, before tax", M, y); x.textAlign = "right"; x.fillStyle = "#d4570f"; x.fillText(money(buy.reduce((a, b) => a + b.cost, 0)), M + CW, y); x.textAlign = "left";
-  if (windLine) { y += 48; x.font = '600 19px Barlow, sans-serif'; x.fillStyle = "#22292d"; x.fillText("Wind check: " + windLine, M, y); y -= 10; }
-  if (S.notes) { y += 52; x.font = '400 18px Barlow, sans-serif'; x.fillStyle = "#66696a"; for (const ln of S.notes.split("\n").slice(0, 6)) { x.fillText(ln.slice(0, 110), M, y); y += 24; } }
-  const jpg = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.92)); offer(slug(S.name) + "_cut_sheet.pdf", pdfOf(new Uint8Array(await jpg.arrayBuffer()), W, H));
+  const P = pager("cut sheet"), { M, CW } = P; P.add(); const x = P.x, cs = { color: "#22292d", getPropertyValue: (k) => ({ "--acc": "#d4570f", "--line": "#cfc5b4", "--panel": "#ffffff" })[k] || "" };
+  let y = P.y; const vw = (CW - 40) / 3; [["F", "Front"], ["S", "Side"], ["T", "Top"]].forEach(([k, l], i) => { x.save(); x.translate(M + i * (vw + 20), y); x.font = '700 22px "Barlow Condensed", sans-serif'; x.fillStyle = "#22292d"; x.fillText(l, 0, 0); x.translate(0, 30); x.font = '600 14px "Barlow Condensed", sans-serif'; drawViewInto(x, vw, 330, k, cs); x.restore(); });
+  P.y = y + 380; const list = cutList(), buy = buying(list);
+  P.h2("Cut list");
+  P.table([{ x: M, w: 50, right: true }, { x: M + 70, w: 400 }, { x: M + 490, w: 340 }, { x: M + 850, w: CW - 850, right: true }], ["Qty", "Part", "Material", "T × W × L"],
+    list.map((r) => [String(r.qty), [...r.names].join(", "), r.m.name, r.txt]));
+  P.y += 18; P.h2("Shopping list");
+  P.table([{ x: M, w: 150 }, { x: M + 170, w: 760 }, { x: M + 950, w: CW - 950, right: true }], ["Buy", "Item", "Cost"], buy.map((r) => [r.qty, r.m.name + (r.warn ? ` (${r.warn})` : ""), money(r.cost)]));
+  P.need(50); P.x.fillStyle = "#22292d"; P.x.fillRect(M, P.y + 4, CW, 2); P.y += 16; P.x.font = '700 28px "Barlow Condensed", sans-serif'; P.x.fillText("Materials, before tax", M, P.y); P.x.textAlign = "right"; P.x.fillStyle = "#d4570f"; P.x.fillText(money(buy.reduce((a, b) => a + b.cost, 0)), M + CW, P.y); P.x.textAlign = "left"; P.y += 44;
+  if (windLine) { P.y += 6; P.para("Wind check: " + windLine, '600 19px Barlow, sans-serif', "#22292d"); }
+  if (S.notes) { P.y += 18; P.need(80); P.h2("Notes"); for (const ln of S.notes.split("\n")) { if (!ln.trim()) { P.y += 10; continue; } P.para(ln); } }
+  offer(slug(S.name) + "_cut_sheet.pdf", await P.finish());
 };
 function pdfPages(pgs) { const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const put = (s) => { const b = typeof s === "string" ? enc.encode(s) : s; parts.push(b); len += b.length; }, obj = (i, f) => { offs[i] = len; put(`${i} 0 obj\n`); f(); put("\nendobj\n"); };
   const n = pgs.length, cs = "q 612 0 0 792 0 0 cm /Im0 Do Q"; put("%PDF-1.4\n"); obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>")); obj(2, () => put(`<< /Type /Pages /Kids [${pgs.map((_, i) => `${3 + 3 * i} 0 R`).join(" ")}] /Count ${n} >>`));
   pgs.forEach(([jpg, px, py], i) => { const b = 3 + 3 * i; obj(b, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${b + 2} 0 R >> >> /Contents ${b + 1} 0 R >>`)); obj(b + 1, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
     obj(b + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width ${px} /Height ${py} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put("\nendstream"); }); });
   const sz = 3 + 3 * n, xr = len; put(`xref\n0 ${sz}\n0000000000 65535 f \n${offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${sz} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`); return new Blob(parts, { type: "application/pdf" }); }
-function pdfOf(jpg, px, py) { const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const put = (s) => { const b = typeof s === "string" ? enc.encode(s) : s; parts.push(b); len += b.length; }, obj = (i, f) => { offs[i] = len; put(`${i} 0 obj\n`); f(); put("\nendobj\n"); };
-  const cs = "q 612 0 0 792 0 0 cm /Im0 Do Q"; put("%PDF-1.4\n");
-  obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>")); obj(2, () => put("<< /Type /Pages /Kids [3 0 R] /Count 1 >>")); obj(3, () => put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>"));
-  obj(4, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`)); obj(5, () => { put(`<< /Type /XObject /Subtype /Image /Width ${px} /Height ${py} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put("\nendstream"); });
-  const xr = len; put(`xref\n0 6\n0000000000 65535 f \n${offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`); return new Blob(parts, { type: "application/pdf" }); }
 // ---------- how it goes together
 const defaultSteps = (rows) => rows.map((r, i) => (i === 0 ? `Start with ${r.n}, the ${r.name.toLowerCase()}.` : `Fit ${r.qty > 1 ? r.qty + " × " : ""}${r.n}, ${r.name.toLowerCase()}.`));
 const asmSteps = (rows) => (opt().steps && opt().steps.length ? opt().steps : defaultSteps(rows));
@@ -854,15 +866,15 @@ $("asmPdf").onclick = async () => { if (!R) return toast("The 3D view hasn't loa
     x1.strokeStyle = acc; x1.lineWidth = 2; x1.beginPath(); x1.moveTo(px, py); x1.lineTo(bx2, by2); x1.stroke(); x1.fillStyle = acc; x1.beginPath(); x1.arc(px, py, 4, 0, 7); x1.fill(); x1.beginPath(); x1.arc(bx2, by2, 16, 0, 7); x1.fill(); x1.fillStyle = "#fff"; x1.fillText(String(row.n), bx2, by2 + 1); });
   x1.textAlign = "left"; x1.textBaseline = "top"; let ky = top + side + 24; rows.forEach((row, i) => { const col = i < keyLines ? 0 : 1, yy = ky + (i % keyLines) * 30, xx = M + col * (CW / 2);
     x1.fillStyle = acc; x1.font = '700 19px Barlow, sans-serif'; x1.fillText(String(row.n), xx, yy); x1.fillStyle = ink; x1.font = '400 19px Barlow, sans-serif'; x1.fillText(`${row.name.replace(/\s*\(.*\)\s*$/, "")}${row.qty > 1 ? " ×" + row.qty : ""}`.slice(0, 44), xx + 36, yy); });
-  // page 2: parts list and assembly steps
-  const [c2, x2] = page(); head(x2, "parts list and assembly"); let y = M + 100; x2.fillStyle = ink; x2.font = '700 30px "Barlow Condensed", sans-serif'; x2.fillText("Parts list", M, y); y += 42;
-  const cols = [M, M + 60, M + 120, M + 560, M + CW], cell = (t, i, b) => { x2.font = `${b ? 600 : 400} 18px Barlow, sans-serif`; x2.fillStyle = b ? mut : ink; if (i === 4) { x2.textAlign = "right"; x2.fillText(t, cols[4], y); x2.textAlign = "left"; } else x2.fillText(t, cols[i], y); };
-  ["No.", "Qty", "Part", "Material", "Size"].forEach((t, i) => cell(t, i, true)); y += 28; x2.fillStyle = ink; x2.fillRect(M, y - 4, CW, 2);
-  for (const row of rows) { cell(String(row.n), 0); cell(String(row.qty), 1); cell([...row.names].join(", ").slice(0, 44), 2); cell(row.m.name.slice(0, 30), 3); cell(row.txt, 4); y += 27; }
-  y += 26; x2.fillStyle = ink; x2.font = '700 30px "Barlow Condensed", sans-serif'; x2.fillText("Assembly steps", M, y); y += 44; x2.font = '400 19px Barlow, sans-serif';
-  asmSteps(rows).forEach((t, i) => { if (y > H - M - 30) return; x2.fillStyle = acc; x2.font = '700 19px Barlow, sans-serif'; x2.fillText(i + 1 + ".", M, y); x2.fillStyle = ink; x2.font = '400 19px Barlow, sans-serif'; for (const ln of wrapText(x2, t, CW - 40)) { if (y > H - M - 30) break; x2.fillText(ln, M + 40, y); y += 26; } y += 6; });
-  const jp = async (cv) => new Uint8Array(await (await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92))).arrayBuffer());
-  offer(slug(S.name) + "_parts_diagram.pdf", pdfPages([[await jp(c1), W, H], [await jp(c2), W, H]])); };
+  // page 2 onward: parts list and assembly steps, flowing onto more pages as needed
+  const P2 = pager("parts list and assembly"); P2.add(); P2.y += 4; P2.h2("Parts list");
+  P2.table([{ x: M, w: 44, right: true }, { x: M + 60, w: 44, right: true }, { x: M + 124, w: 420 }, { x: M + 564, w: 300 }, { x: M + 880, w: CW - 880, right: true }], ["No.", "Qty", "Part", "Material", "Size"],
+    rows.map((row) => [String(row.n), String(row.qty), [...row.names].join(", "), row.m.name, row.txt]));
+  P2.y += 26; P2.h2("Assembly steps");
+  asmSteps(rows).forEach((t, i) => { const x = P2.x; x.font = '400 19px Barlow, sans-serif'; const ls = wrapText(x, t, CW - 44); ls.forEach((ln, j) => { if (P2.need(26) || j === 0) { P2.x.fillStyle = acc; P2.x.font = '700 19px Barlow, sans-serif'; if (j === 0) P2.x.fillText(i + 1 + ".", M, P2.y); }
+      P2.x.fillStyle = ink; P2.x.font = '400 19px Barlow, sans-serif'; P2.x.fillText(ln, M + 44, P2.y); P2.y += 26; }); P2.y += 8; });
+  // page 1 gets numbered with the rest
+  P2.pages.unshift(c1); offer(slug(S.name) + "_parts_diagram.pdf", await P2.finish()); };
 // ---------- zoomed drawing: pinch, wheel or buttons zoom about a point; drag pans
 let Z = { kind: "F", z: 1, px: 0, py: 0 }; const zPtr = new Map(); let zPinch = null, zTap = 0;
 function drawZoom() { const f = $("zFig"), cv = $("zCv"), W = f.clientWidth, H = f.clientHeight; if (!W || !H) return; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
