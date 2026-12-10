@@ -1,0 +1,480 @@
+{
+ "name": "Savonius bilge pump for a dinghy",
+ "opt": "A: 6″ PVC rotor (reliable)",
+ "notes": "The smallest practical drum-rotor pump. It clamps to a dinghy seat and pumps the bilge over the side, about 24″ of lift from the bilge floor to the outlet.\nRotor 12 3/16″ across and 15 3/4″ tall, made from 6″ PVC pipe sawn in half. The whole rig stands about 27 3/4″ above the seat.\nEvery part is made from lumber store stock: lumber, plywood, PVC pipe and fittings, plain steel rod, bolts, washers, rubber faucet washers, hose and mortar. No bought bearings, valves or pump.\nMoving parts: rotor and shaft, crank and rod, piston, two rubber flaps. No gears, belts or electrics. Turns in wind from any direction.\nThe floor in the model is the bottom of the bilge; the seat is shown for placement and costs nothing.\n\nOption B is the smallest that still lifts 2 ft: 4″ PVC half pipes, about 8½″ across and 16″ tall, with a ½″ PVC pump. It needs a steady breeze of about 9 mph or more and very little friction: keep the oak blocks waxed and the piston washers only just snug. Option A starts and pumps in a lighter breeze.",
+ "steps": [
+  "Rotor: saw a 15 3/4″ length of 6″ PVC pipe in half lengthwise. Cut two 13 3/16″ discs from ¾″ plywood and screw the half pipes between them in an S shape, about 1″ overlap in the middle. Drill the discs ½″ at the centre.",
+  "Frame: cut the mounting board, two posts, two crossbars and two seat cleats. Screw the posts to the board and the crossbars between them.",
+  "Bearings: drill a ½″ hole square through the middle of two oak blocks (a drill guide or drill press keeps it straight). Rub candle wax or grease into the holes. Screw one block on the bottom crossbar and one under the top crossbar, exactly in line (plumb line).",
+  "Shaft: round over the bottom end of the ½″ rod with a file so it sits on a point. Screw a greased fender washer to the board under the shaft: the rod stands on it, so the rotor's weight rides on that small point instead of rubbing on the blocks.",
+  "Slide the shaft through both blocks and the rotor. Fix the rotor to the shaft with a hose clamp tight above and below each disc. Flywheel: hold a 3″ PVC cap round the shaft, fill it with mortar, let it cure a day.",
+  "Crank: drill an oak scrap ½″ for the shaft and ¼″ for the pin, 3/8″ apart (a 13/16″ stroke). Clamp it to the shaft with a ¼″ bolt through both, and fit a ¼″ bolt as the crank pin.",
+  "Piston: on a ¼″ bolt, stack a fender washer, two rubber faucet washers and another fender washer, tightened so the rubber is a snug sliding fit in the ¾″ PVC. Grease it. Bend a hook in the ¼″ rod to join it from the crank pin to the piston bolt.",
+  "Flap valves (make two): cut a disc from a PVC cap with a hole drilled in it. Screw a rubber faucet washer over the hole by its edge so it lifts one way only. Glue the disc inside a PVC coupling. Mark the flow direction with an arrow.",
+  "Glue the end cap, tee and both valves: the inlet below the tee, the outlet above it, arrows pointing up. Push the hose-barb adapters in the free ends.",
+  "Run the suction hose to the lowest point of the bilge, with a scrap of window screen over the end. Run the outlet hose up and over the side.",
+  "Set the board on the seat with the cleats underneath and tighten the four wing nuts. Prime the pump with a cup of water and turn the rotor by hand to check it pumps."
+ ],
+ "rows": [
+  {
+   "n": 1,
+   "qty": 1,
+   "name": "Suction hose (to the bottom of the bilge)",
+   "mat": "½″ vinyl hose",
+   "txt": "9 3/8″ long"
+  },
+  {
+   "n": 2,
+   "qty": 2,
+   "name": "Inlet flap valve (homemade), Outlet flap valve (homemade)",
+   "mat": "Homemade flap valve, ¾″: PVC coupling, drilled PVC disc, rubber faucet washer, #6 screw, ½″ hose-barb adapter",
+   "txt": "—"
+  },
+  {
+   "n": 3,
+   "qty": 4,
+   "name": "Clamp bolt with wing nut",
+   "mat": "¼″ × 4″ carriage bolt, washer and wing nut",
+   "txt": "—"
+  },
+  {
+   "n": 4,
+   "qty": 2,
+   "name": "Seat cleat (under the seat)",
+   "mat": "Pressure-treated 2x4",
+   "txt": "1 1/2″ × 3 1/2″ × 14″"
+  },
+  {
+   "n": 5,
+   "qty": 1,
+   "name": "Dinghy seat (already in the boat)",
+   "mat": "Dinghy seat (already in the boat)",
+   "txt": "1″ × 9″ × 4′"
+  },
+  {
+   "n": 6,
+   "qty": 1,
+   "name": "Valve tee",
+   "mat": "¾″ PVC tee",
+   "txt": "—"
+  },
+  {
+   "n": 7,
+   "qty": 1,
+   "name": "Mounting board",
+   "mat": "¾″ plywood",
+   "txt": "3/4″ × 16 5/16″ × 19 3/16″"
+  },
+  {
+   "n": 8,
+   "qty": 1,
+   "name": "Pump end cap (drilled for the tee)",
+   "mat": "¾″ PVC cap",
+   "txt": "—"
+  },
+  {
+   "n": 9,
+   "qty": 1,
+   "name": "Crank pin (¼″ bolt)",
+   "mat": "¼″ steel rod",
+   "txt": "1 1/4″ long"
+  },
+  {
+   "n": 10,
+   "qty": 1,
+   "name": "Pump cylinder (¾″ PVC, 13/16″ bore)",
+   "mat": "¾″ PVC pipe",
+   "txt": "3 13/16″ long"
+  },
+  {
+   "n": 11,
+   "qty": 1,
+   "name": "Pipe, pump to tee",
+   "mat": "¾″ PVC pipe",
+   "txt": "1 3/16″ long"
+  },
+  {
+   "n": 12,
+   "qty": 1,
+   "name": "Bottom pivot",
+   "mat": "Bottom pivot: fender washer screwed to the board, greased",
+   "txt": "—"
+  },
+  {
+   "n": 13,
+   "qty": 2,
+   "name": "Post",
+   "mat": "Pressure-treated 2x4",
+   "txt": "1 1/2″ × 3 1/2″ × 2′ 2″"
+  },
+  {
+   "n": 14,
+   "qty": 1,
+   "name": "Shaft",
+   "mat": "½″ plain steel rod (hardware aisle)",
+   "txt": "2′ 2 3/8″ long"
+  },
+  {
+   "n": 15,
+   "qty": 1,
+   "name": "Piston (homemade)",
+   "mat": "Homemade piston: ¼″ bolt, 2 fender washers, 2 rubber faucet washers",
+   "txt": "—"
+  },
+  {
+   "n": 16,
+   "qty": 1,
+   "name": "Connecting rod",
+   "mat": "¼″ steel rod",
+   "txt": "5″ long"
+  },
+  {
+   "n": 17,
+   "qty": 1,
+   "name": "Crank arm (oak, drilled for shaft and pin)",
+   "mat": "Oak 1x4 (hardwood)",
+   "txt": "3/4″ × 1 1/2″ × 1 7/8″"
+  },
+  {
+   "n": 18,
+   "qty": 1,
+   "name": "Flywheel (mortar-filled cap)",
+   "mat": "Flywheel: 3″ PVC cap filled with mortar, cast round the shaft",
+   "txt": "—"
+  },
+  {
+   "n": 19,
+   "qty": 2,
+   "name": "Bottom crossbar, Top crossbar",
+   "mat": "Pressure-treated 2x4",
+   "txt": "1 1/2″ × 3 1/2″ × 17 3/16″"
+  },
+  {
+   "n": 20,
+   "qty": 1,
+   "name": "Outlet hose, up",
+   "mat": "½″ vinyl hose",
+   "txt": "6 5/16″ long"
+  },
+  {
+   "n": 21,
+   "qty": 2,
+   "name": "Bottom bearing block (oak, drilled ½″, waxed), Top bearing block (oak, drilled ½″, waxed)",
+   "mat": "Oak 1x4 (hardwood)",
+   "txt": "3/4″ × 3 1/2″ × 3 1/2″"
+  },
+  {
+   "n": 22,
+   "qty": 2,
+   "name": "Bottom end plate, Top end plate",
+   "mat": "¾″ plywood",
+   "txt": "3/4″ × 13 3/16″ × 13 3/16″"
+  },
+  {
+   "n": 23,
+   "qty": 2,
+   "name": "Rotor bucket (half pipe)",
+   "mat": "6″ PVC pipe, 15 3/4″ long, sawn in half lengthwise",
+   "txt": "half drum, 15 3/4″ tall"
+  },
+  {
+   "n": 24,
+   "qty": 1,
+   "name": "Outlet hose, over the side",
+   "mat": "½″ vinyl hose",
+   "txt": "10″ long"
+  }
+ ],
+ "buy": [
+  {
+   "qty": "1 × 3′",
+   "name": "½″ plain steel rod (hardware aisle)",
+   "cost": 7.5
+  },
+  {
+   "qty": "1 × 10′",
+   "name": "½″ vinyl hose",
+   "cost": 11
+  },
+  {
+   "qty": "4",
+   "name": "¼″ × 4″ carriage bolt, washer and wing nut",
+   "cost": 4
+  },
+  {
+   "qty": "1 × 3′",
+   "name": "¼″ steel rod",
+   "cost": 4.5
+  },
+  {
+   "qty": "1 sheet",
+   "name": "¾″ plywood",
+   "cost": 78
+  },
+  {
+   "qty": "1",
+   "name": "¾″ PVC cap",
+   "cost": 0.78
+  },
+  {
+   "qty": "1 × 2′",
+   "name": "¾″ PVC pipe",
+   "cost": 1.7
+  },
+  {
+   "qty": "1",
+   "name": "¾″ PVC tee",
+   "cost": 1.76
+  },
+  {
+   "qty": "2",
+   "name": "6″ PVC pipe, 15 3/4″ long, sawn in half lengthwise",
+   "cost": 12
+  },
+  {
+   "qty": "1",
+   "name": "Bottom pivot: fender washer screwed to the board, greased",
+   "cost": 0.5
+  },
+  {
+   "qty": "1",
+   "name": "Dinghy seat (already in the boat)",
+   "cost": 0
+  },
+  {
+   "qty": "1",
+   "name": "Flywheel: 3″ PVC cap filled with mortar, cast round the shaft",
+   "cost": 5
+  },
+  {
+   "qty": "2",
+   "name": "Homemade flap valve, ¾″: PVC coupling, drilled PVC disc, rubber faucet washer, #6 screw, ½″ hose-barb adapter",
+   "cost": 10
+  },
+  {
+   "qty": "1",
+   "name": "Homemade piston: ¼″ bolt, 2 fender washers, 2 rubber faucet washers",
+   "cost": 3
+  },
+  {
+   "qty": "1 × 8′",
+   "name": "Oak 1x4 (hardwood)",
+   "cost": 28
+  },
+  {
+   "qty": "1 × 10′",
+   "name": "Pressure-treated 2x4",
+   "cost": 9.5
+  }
+ ],
+ "sim": [
+  {
+   "v": 1.5,
+   "A": 0.124,
+   "Pwind": 0.25633125,
+   "Protor": 0.051266250000000006,
+   "omega": 7.741935483870969,
+   "rpm": 73.93003808139655,
+   "Vrev": 0.000006927211801165495,
+   "Qideal": 0.000008535483870967744,
+   "Qact": 0.000007255161290322582,
+   "Q": 0,
+   "Lmin": 0,
+   "Lday": 0,
+   "PhydReq": 0.04338714142451613,
+   "Phyd": 0,
+   "Pavail": 0.035886375000000005,
+   "F": 2.071297288012333,
+   "Tpeak": 0.029589961257319046,
+   "Tmean": 0.009418777200000002,
+   "Treq": 0.009418777200000002,
+   "Trotor": 0.006621890625,
+   "status": "stalled",
+   "eff": 0,
+   "h": 0.6095999999999999,
+   "k": 1
+  },
+  {
+   "v": 2,
+   "A": 0.124,
+   "Pwind": 0.6076,
+   "Protor": 0.12152000000000002,
+   "omega": 10.322580645161292,
+   "rpm": 98.57338410852874,
+   "Vrev": 0.000006927211801165495,
+   "Qideal": 0.000011380645161290327,
+   "Qact": 0.000009673548387096777,
+   "Q": 0.000009673548387096777,
+   "Lmin": 0.5804129032258066,
+   "Lday": 278.5981935483872,
+   "PhydReq": 0.05784952189935484,
+   "Phyd": 0.05784952189935484,
+   "Pavail": 0.085064,
+   "F": 2.071297288012333,
+   "Tpeak": 0.029589961257319046,
+   "Tmean": 0.009418777200000002,
+   "Treq": 0.009418777200000002,
+   "Trotor": 0.01177225,
+   "status": "pumping",
+   "eff": 0.09520987804370447,
+   "h": 0.6095999999999999,
+   "k": 1
+  },
+  {
+   "v": 2.5,
+   "A": 0.124,
+   "Pwind": 1.18671875,
+   "Protor": 0.23734375000000002,
+   "omega": 12.903225806451614,
+   "rpm": 123.21673013566092,
+   "Vrev": 0.000006927211801165495,
+   "Qideal": 0.000014225806451612907,
+   "Qact": 0.00001209193548387097,
+   "Q": 0.00001209193548387097,
+   "Lmin": 0.7255161290322583,
+   "Lday": 348.247741935484,
+   "PhydReq": 0.07231190237419356,
+   "Phyd": 0.07231190237419356,
+   "Pavail": 0.16614062500000001,
+   "F": 2.071297288012333,
+   "Tpeak": 0.029589961257319046,
+   "Tmean": 0.009418777200000002,
+   "Treq": 0.009418777200000002,
+   "Trotor": 0.018394140625,
+   "status": "pumping",
+   "eff": 0.060934321947970875,
+   "h": 0.6095999999999999,
+   "k": 1
+  },
+  {
+   "v": 3,
+   "A": 0.124,
+   "Pwind": 2.05065,
+   "Protor": 0.41013000000000005,
+   "omega": 15.483870967741938,
+   "rpm": 147.8600761627931,
+   "Vrev": 0.000006927211801165495,
+   "Qideal": 0.000017070967741935487,
+   "Qact": 0.000014510322580645164,
+   "Q": 0.000014510322580645164,
+   "Lmin": 0.8706193548387098,
+   "Lday": 417.8972903225807,
+   "PhydReq": 0.08677428284903226,
+   "Phyd": 0.08677428284903226,
+   "Pavail": 0.28709100000000004,
+   "F": 2.071297288012333,
+   "Tpeak": 0.029589961257319046,
+   "Tmean": 0.009418777200000002,
+   "Treq": 0.009418777200000002,
+   "Trotor": 0.0264875625,
+   "status": "pumping",
+   "eff": 0.042315501352757544,
+   "h": 0.6095999999999999,
+   "k": 1
+  },
+  {
+   "v": 4,
+   "A": 0.124,
+   "Pwind": 4.8608,
+   "Protor": 0.9721600000000001,
+   "omega": 20.645161290322584,
+   "rpm": 197.14676821705748,
+   "Vrev": 0.000006927211801165495,
+   "Qideal": 0.000022761290322580654,
+   "Qact": 0.000019347096774193554,
+   "Q": 0.000019347096774193554,
+   "Lmin": 1.1608258064516133,
+   "Lday": 557.1963870967744,
+   "PhydReq": 0.11569904379870968,
+   "Phyd": 0.11569904379870968,
+   "Pavail": 0.680512,
+   "F": 2.071297288012333,
+   "Tpeak": 0.029589961257319046,
+   "Tmean": 0.009418777200000002,
+   "Treq": 0.009418777200000002,
+   "Trotor": 0.047089,
+   "status": "pumping",
+   "eff": 0.023802469510926117,
+   "h": 0.6095999999999999,
+   "k": 1
+  },
+  {
+   "v": 5,
+   "A": 0.124,
+   "Pwind": 9.49375,
+   "Protor": 1.8987500000000002,
+   "omega": 25.806451612903228,
+   "rpm": 246.43346027132185,
+   "Vrev": 0.000006927211801165495,
+   "Qideal": 0.000028451612903225814,
+   "Qact": 0.00002418387096774194,
+   "Q": 0.00002418387096774194,
+   "Lmin": 1.4510322580645165,
+   "Lday": 696.495483870968,
+   "PhydReq": 0.14462380474838712,
+   "Phyd": 0.14462380474838712,
+   "Pavail": 1.3291250000000001,
+   "F": 2.071297288012333,
+   "Tpeak": 0.029589961257319046,
+   "Tmean": 0.009418777200000002,
+   "Treq": 0.009418777200000002,
+   "Trotor": 0.0735765625,
+   "status": "pumping",
+   "eff": 0.015233580486992719,
+   "h": 0.6095999999999999,
+   "k": 1
+  },
+  {
+   "v": 6,
+   "A": 0.124,
+   "Pwind": 16.4052,
+   "Protor": 3.2810400000000004,
+   "omega": 30.967741935483875,
+   "rpm": 295.7201523255862,
+   "Vrev": 0.000006927211801165495,
+   "Qideal": 0.000034141935483870974,
+   "Qact": 0.000029020645161290328,
+   "Q": 0.000029020645161290328,
+   "Lmin": 1.7412387096774196,
+   "Lday": 835.7945806451614,
+   "PhydReq": 0.1735485656980645,
+   "Phyd": 0.1735485656980645,
+   "Pavail": 2.2967280000000003,
+   "F": 2.071297288012333,
+   "Tpeak": 0.029589961257319046,
+   "Tmean": 0.009418777200000002,
+   "Treq": 0.009418777200000002,
+   "Trotor": 0.10595025,
+   "status": "pumping",
+   "eff": 0.010578875338189386,
+   "h": 0.6095999999999999,
+   "k": 1
+  },
+  {
+   "v": 8,
+   "A": 0.124,
+   "Pwind": 38.8864,
+   "Protor": 7.777280000000001,
+   "omega": 41.29032258064517,
+   "rpm": 394.29353643411497,
+   "Vrev": 0.000006927211801165495,
+   "Qideal": 0.00004552258064516131,
+   "Qact": 0.00003869419354838711,
+   "Q": 0.00003869419354838711,
+   "Lmin": 2.3216516129032265,
+   "Lday": 1114.3927741935488,
+   "PhydReq": 0.23139808759741937,
+   "Phyd": 0.23139808759741937,
+   "Pavail": 5.444096,
+   "F": 2.071297288012333,
+   "Tpeak": 0.029589961257319046,
+   "Tmean": 0.009418777200000002,
+   "Treq": 0.009418777200000002,
+   "Trotor": 0.188356,
+   "status": "pumping",
+   "eff": 0.005950617377731529,
+   "h": 0.6095999999999999,
+   "k": 1
+  }
+ ]
+}
