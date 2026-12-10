@@ -1,15 +1,15 @@
 {
  "name": "Savonius bilge pump for a dinghy",
  "opt": "A: 6″ PVC rotor (reliable)",
- "notes": "The smallest practical drum-rotor pump. It clamps to a dinghy seat and pumps the bilge over the side, about 24″ of lift from the bilge floor to the outlet.\nRotor 12 3/16″ across and 15 3/4″ tall, made from 6″ PVC pipe sawn in half. The whole rig stands about 28 3/4″ above the seat.\nEvery part is made from lumber store stock: lumber, plywood, PVC pipe and fittings, plain steel rod, bolts, washers, rubber faucet washers, hose and mortar. No bought bearings, valves or pump.\nWeatherproofing: all wood sealed, CPVC bushings in the bearing blocks, rubber drip collars on the shaft, and a plywood cover over the crank and flywheel. Use stainless or galvanised screws and bolts.\nMoving parts: rotor and shaft, crank and rod, piston, two rubber flaps. No gears, belts or electrics. Turns in wind from any direction.\nThe floor in the model is the bottom of the bilge; the seat is shown for placement and costs nothing.\n\nOption B is the smallest that still lifts 2 ft: 4″ PVC half pipes, about 8½″ across and 16″ tall, with a ½″ PVC pump. It needs a steady breeze of about 9 mph or more and very little friction: keep the oak blocks waxed and the piston washers only just snug. Option A starts and pumps in a lighter breeze.",
+ "notes": "The smallest practical drum-rotor pump. It clamps to a dinghy seat and pumps the bilge over the side, about 24″ of lift from the bilge floor to the outlet.\nRotor 12 3/16″ across and 15 3/4″ tall, made from 6″ PVC pipe sawn in half. The whole rig stands about 30 3/4″ above the seat.\nEvery part is made from lumber store stock: pressure-treated 2×4, one 2′ × 4′ panel of exterior plywood, PVC pipe and fittings, plain steel rod, bolts, washers, rubber faucet washers, hose and mortar. No bought bearings, valves or pump.\nWeatherproofing: all wood sealed, CPVC bushings in the bearing blocks, rubber drip collars on the shaft, and a plywood cover over the crank and flywheel. Use stainless or galvanised screws and bolts.\nMoving parts: rotor and shaft, crank and rod, piston, two rubber flaps. No gears, belts or electrics. Turns in wind from any direction.\nThe floor in the model is the bottom of the bilge; the seat is shown for placement and costs nothing.\n\nOption B is the smallest that still lifts 2 ft: 4″ PVC half pipes, about 8½″ across and 16″ tall, with a ½″ PVC pump. It needs a steady breeze of about 9 mph or more and very little friction: keep the bushings greased and the piston washers only just snug. Option A starts and pumps in a lighter breeze.",
  "steps": [
   "Rotor: saw a 15 3/4″ length of 6″ PVC pipe in half lengthwise. Cut two 13 3/16″ discs from ¾″ plywood and screw the half pipes between them in an S shape, about 1″ overlap in the middle. Drill the discs ½″ at the centre.",
   "Frame: cut the mounting board, two posts, two crossbars and two seat cleats. Screw the posts to the board and the crossbars between them.",
-  "Bearings: drill a ⅝″ hole square through the middle of two oak blocks (a drill guide or drill press keeps it straight). Cut two ¾″ lengths of ½″ CPVC pipe, drill them out with a ½″ bit so the rod turns freely, and tap one into each block with a dab of PVC cement. Plastic on steel runs wet and does not swell like bare wood. Screw one block on the bottom crossbar and one under the top crossbar, exactly in line (plumb line).",
+  "Bearings: cut two 3½″ blocks from the 2×4 offcuts and drill a ⅝″ hole square through the middle of each (a drill guide or drill press keeps it straight). Cut two 1½″ lengths of ½″ CPVC pipe, drill them out with a ½″ bit so the rod turns freely, and tap one into each block with a dab of PVC cement. Plastic on steel runs wet and does not swell like bare wood, and the treated 2×4 does not rot. Screw one block on the bottom crossbar and one under the top crossbar, exactly in line (plumb line).",
   "Seal the wood before assembly: two coats of exterior spar urethane or deck oil on every wood part, soaking the end grain and the inside of every drilled hole. Use stainless or hot-dip galvanised screws and bolts throughout.",
   "Shaft: round over the bottom end of the ½″ rod with a file so it sits on a point. Screw a greased fender washer to the board under the shaft: the rod stands on it, so the rotor's weight rides on that small point instead of rubbing on the blocks.",
   "Paint the steel rod with rust-proof paint, except where it runs in the bushings, and grease those parts. Slide it through the cover lid, both blocks and the rotor. Push a rubber faucet washer tight on the shaft just above each bushing and just above the cover lid: rain running down the shaft drips off these collars instead of running into the bearings. Fix the rotor to the shaft with a hose clamp tight above and below each disc. Flywheel: hold a 3″ PVC cap round the shaft, fill it with mortar, let it cure a day.",
-  "Crank: drill an oak scrap ½″ for the shaft and ¼″ for the pin, 3/8″ apart (a 13/16″ stroke). Clamp it to the shaft with a ¼″ bolt through both, and fit a ¼″ bolt as the crank pin.",
+  "Crank: rip a 1½″ strip off a 2×4 offcut and drill it ½″ for the shaft and ¼″ for the pin, 3/8″ apart (a 13/16″ stroke). Clamp it to the shaft with a ¼″ bolt through both, and fit a ¼″ bolt as the crank pin.",
   "Piston: on a ¼″ bolt, stack a fender washer, two rubber faucet washers and another fender washer, tightened so the rubber is a snug sliding fit in the ¾″ PVC. Grease it. Bend a hook in the ¼″ rod to join it from the crank pin to the piston bolt.",
   "Flap valves (make two): cut a disc from a PVC cap with a hole drilled in it. Screw a rubber faucet washer over the hole by its edge so it lifts one way only. Glue the disc inside a PVC coupling. Mark the flow direction with an arrow.",
   "Glue the end cap, tee and both valves: the inlet below the tee, the outlet above it, arrows pointing up. Push the hose-barb adapters in the free ends.",
@@ -22,7 +22,7 @@
    "n": 1,
    "qty": 1,
    "name": "Suction hose (to the bottom of the bilge)",
-   "mat": "½″ vinyl hose",
+   "mat": "½″ vinyl hose (cut to length at the store)",
    "txt": "9 3/8″ long"
   },
   {
@@ -64,7 +64,7 @@
    "n": 7,
    "qty": 1,
    "name": "Mounting board",
-   "mat": "¾″ plywood",
+   "mat": "¾″ exterior plywood, 2′ × 4′ panel (exterior glue)",
    "txt": "3/4″ × 16 5/16″ × 19 3/16″"
   },
   {
@@ -85,7 +85,7 @@
    "n": 10,
    "qty": 2,
    "name": "Drive cover side, Drive cover side (slot for the connecting rod)",
-   "mat": "¾″ plywood",
+   "mat": "¾″ exterior plywood, 2′ × 4′ panel (exterior glue)",
    "txt": "3/4″ × 4 1/4″ × 17 3/16″"
   },
   {
@@ -113,7 +113,7 @@
    "n": 14,
    "qty": 1,
    "name": "Wood sealer (all wood, two coats)",
-   "mat": "Exterior spar urethane or deck oil, 1 qt",
+   "mat": "Exterior spar urethane or deck oil, ½ pint",
    "txt": "4″ × 4″ × 5″"
   },
   {
@@ -121,14 +121,14 @@
    "qty": 2,
    "name": "Post",
    "mat": "Pressure-treated 2x4",
-   "txt": "1 1/2″ × 3 1/2″ × 2′ 3″"
+   "txt": "1 1/2″ × 3 1/2″ × 2′ 5″"
   },
   {
    "n": 16,
    "qty": 1,
    "name": "Shaft",
    "mat": "½″ plain steel rod (hardware aisle)",
-   "txt": "2′ 3 3/8″ long"
+   "txt": "2′ 5 3/8″ long"
   },
   {
    "n": 17,
@@ -140,16 +140,16 @@
   {
    "n": 18,
    "qty": 1,
-   "name": "Connecting rod",
-   "mat": "¼″ steel rod",
-   "txt": "5″ long"
+   "name": "Crank arm (2×4 offcut, drilled for shaft and pin)",
+   "mat": "Pressure-treated 2x4",
+   "txt": "1 1/2″ × 1 1/2″ × 1 7/8″"
   },
   {
    "n": 19,
    "qty": 1,
-   "name": "Crank arm (oak, drilled for shaft and pin)",
-   "mat": "Oak 1x4 (hardwood)",
-   "txt": "3/4″ × 1 1/2″ × 1 7/8″"
+   "name": "Connecting rod",
+   "mat": "¼″ steel rod",
+   "txt": "5″ long"
   },
   {
    "n": 20,
@@ -162,14 +162,14 @@
    "n": 21,
    "qty": 1,
    "name": "Drive cover lid (shaft hole)",
-   "mat": "¾″ plywood",
+   "mat": "¾″ exterior plywood, 2′ × 4′ panel (exterior glue)",
    "txt": "3/4″ × 6 1/2″ × 17 3/16″"
   },
   {
    "n": 22,
    "qty": 1,
    "name": "Outlet hose, up",
-   "mat": "½″ vinyl hose",
+   "mat": "½″ vinyl hose (cut to length at the store)",
    "txt": "6 5/16″ long"
   },
   {
@@ -191,20 +191,20 @@
    "qty": 2,
    "name": "Bushing (CPVC, in the bottom block), Bushing (CPVC, in the top block)",
    "mat": "½″ CPVC pipe (bushings: drill out to ½″)",
-   "txt": "3/4″ long"
+   "txt": "1 1/2″ long"
   },
   {
    "n": 26,
    "qty": 2,
-   "name": "Bottom bearing block (oak, sealed, CPVC bushing), Top bearing block (oak, sealed, CPVC bushing)",
-   "mat": "Oak 1x4 (hardwood)",
-   "txt": "3/4″ × 3 1/2″ × 3 1/2″"
+   "name": "Bottom bearing block (2×4 offcut, CPVC bushing), Top bearing block (2×4 offcut, CPVC bushing)",
+   "mat": "Pressure-treated 2x4",
+   "txt": "1 1/2″ × 3 1/2″ × 3 1/2″"
   },
   {
    "n": 27,
    "qty": 2,
    "name": "Bottom end plate, Top end plate",
-   "mat": "¾″ plywood",
+   "mat": "¾″ exterior plywood, 2′ × 4′ panel (exterior glue)",
    "txt": "3/4″ × 13 3/16″ × 13 3/16″"
   },
   {
@@ -218,7 +218,7 @@
    "n": 29,
    "qty": 1,
    "name": "Outlet hose, over the side",
-   "mat": "½″ vinyl hose",
+   "mat": "½″ vinyl hose (cut to length at the store)",
    "txt": "10″ long"
   }
  ],
@@ -234,9 +234,9 @@
    "cost": 7.5
   },
   {
-   "qty": "1 × 10′",
-   "name": "½″ vinyl hose",
-   "cost": 11
+   "qty": "1 × 3′",
+   "name": "½″ vinyl hose (cut to length at the store)",
+   "cost": 3.3000000000000003
   },
   {
    "qty": "4",
@@ -249,9 +249,9 @@
    "cost": 4.5
   },
   {
-   "qty": "1 sheet",
-   "name": "¾″ plywood",
-   "cost": 78
+   "qty": "1 panel",
+   "name": "¾″ exterior plywood, 2′ × 4′ panel (exterior glue)",
+   "cost": 28
   },
   {
    "qty": "1",
@@ -285,8 +285,8 @@
   },
   {
    "qty": "1",
-   "name": "Exterior spar urethane or deck oil, 1 qt",
-   "cost": 18
+   "name": "Exterior spar urethane or deck oil, ½ pint",
+   "cost": 10
   },
   {
    "qty": "1",
@@ -304,14 +304,9 @@
    "cost": 3
   },
   {
-   "qty": "1 × 8′",
-   "name": "Oak 1x4 (hardwood)",
-   "cost": 28
-  },
-  {
-   "qty": "1 × 10′",
+   "qty": "1 × 12′",
    "name": "Pressure-treated 2x4",
-   "cost": 9.5
+   "cost": 11.399999999999999
   },
   {
    "qty": "3",

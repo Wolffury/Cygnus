@@ -1,4 +1,4 @@
-import json, os
+import json, os, re
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.units import inch
 from reportlab.lib import colors
@@ -109,19 +109,19 @@ def draw_drive(c, W, H):
     box(c, cx - 7, y + 10, 14, 2, STEEL, STEEL); lab(cx + 7, y + 11, 27, "greased fender washer: the pivot")
     box(c, cx - 3, y + 12, 6, H - y - 14, STEEL, STEEL); c.setFillColor(STEEL); c.circle(cx, y + 13, 3, fill=1, stroke=0)
     yc = 30; box(c, cx - 8, yc, 50, 9, WOOD); box(c, cx + 34, yc - 8, 4, 9, STEEL, STEEL)
-    lab(cx + 42, yc + 5, 46, "oak crank arm, ¼″ bolt crank pin")
+    lab(cx + 42, yc + 5, 46, "2×4 crank arm, ¼″ bolt crank pin")
     yf = 46; box(c, cx - 24, yf, 48, 24, colors.HexColor("#b5b2a8")); lab(cx + 24, yf + 12, 64, "flywheel: 3″ PVC cap filled with mortar")
     yl = 76; box(c, cx - sw / 2, yl, sw, 8, WOOD)                                           # cover lid
     c.setStrokeColor(INK); c.setDash(3, 2); c.setLineWidth(0.6); c.rect(cx - sw / 2 + 4, y + 10, sw - 8, yl - y - 10, fill=0, stroke=1); c.setDash()
     lab(cx + sw / 2, yl + 4, 84, "drive cover: plywood lid and sides\n(dashed), open ends drain")
     box(c, cx - 9, yl + 9, 18, 2.5, RUB, RUB); lab(cx + 9, yl + 10, 104, "rubber drip collar")
     yx = 92; box(c, cx - sw / 2, yx, sw, 16, colors.HexColor("#a5a37a")); lab(cx + sw / 2, yx + 8, 118, "bottom crossbar (2×4)")
-    yb = yx + 16; box(c, cx - 26, yb, 52, 9, WOOD); box(c, cx - 5, yb, 10, 9, colors.HexColor("#e9dcb8"))
-    lab(cx + 26, yb + 5, 134, "sealed oak block, CPVC bushing inside")
+    yb = yx + 16; box(c, cx - 26, yb, 52, 12, colors.HexColor("#a5a37a")); box(c, cx - 5, yb, 10, 12, colors.HexColor("#e9dcb8"))
+    lab(cx + 26, yb + 5, 134, "treated 2×4 block, CPVC bushing inside")
     box(c, cx - 9, yb + 10, 18, 2.5, RUB, RUB); lab(cx + 9, yb + 11, 148, "rubber drip collar")
     ye = yb + 22; box(c, cx - 8, ye - 4, 16, 4, STEEL, STEEL); box(c, cx - 56, ye, 112, 9, WOOD)
     lab(cx + 56, ye + 5, 166, "rotor end plate, hose clamp under it")
-    c.setFont("Sans", 7); c.setFillColor(MUTED); c.drawString(6, H - 10, "Weight rides on the rounded rod end.")
+    c.setFont("Sans", 7); c.setFillColor(MUTED); c.drawString(L, H - 10, "Weight rides on the rounded rod end.")
 
 story = []
 # ---------- page 1: cover ----------
@@ -129,9 +129,9 @@ story += [Paragraph(TITLE, T1), Spacer(1, 4), Paragraph(VER, SUB), Spacer(1, 12)
 spec = [["What it does", "Pumps rain out of a moored dinghy using the wind. No battery, solar panel or wiring."],
         ["Rotor", "12 3/16″ across × 15 3/4″ tall, from 6″ PVC pipe sawn in half. Turns in wind from any direction."],
         ["Pump", "¾″ PVC piston pump, 13/16″ stroke, two homemade rubber flap valves. Lifts 24″ from the bilge floor to over the side."],
-        ["Size", "Stands about 29″ above the seat. Clamps to a seat with two cleats and four wing nuts."],
+        ["Size", f"Stands about {re.search(r'stands about (.+?) above', D['notes']).group(1)} above the seat. Clamps to a seat with two cleats and four wing nuts."],
         ["Weatherproofing", "Sealed wood, plastic bushings, rubber drip collars on the shaft and a cover over the crank and flywheel."],
-        ["Materials", f"About ${sum(b['cost'] for b in D['buy']):.0f}, all from a lumber store (less if you have plywood offcuts)."],
+        ["Materials", f"About ${sum(b['cost'] for b in D['buy']):.0f}, all from a lumber store (less if you have offcuts)."],
         ["Build time", "A weekend: about 6 to 8 hours of work, plus a day for the mortar flywheel to cure."],
         ["Skill", "Basic: sawing, drilling square holes, PVC gluing."]]
 story += [table([[P(a, CELLB), P(b)] for a, b in spec], [1.25 * inch, 5.75 * inch], head=False)]
@@ -187,7 +187,7 @@ for b in D["buy"]:
     rows.append([b["qty"], P(b["name"]), f"${b['cost']:.2f}"]); tot += b["cost"]
 rows.append(["", P("<b>Total</b>"), f"${tot:.2f}"])
 t = table(rows, [1.1 * inch, 4.9 * inch, 1.0 * inch], align_right=(2,)); t.setStyle(TableStyle([("FONT", (2, -1), (2, -1), "Sans-B", 8), ("LINEABOVE", (0, -1), (-1, -1), 0.9, INK)]))
-story += [t, Spacer(1, 8), Paragraph("The ¾″ plywood is priced as a full sheet; the board and both discs fit in a 2′ × 4′ half sheet or offcuts. The 6″ PVC is usually sold by the foot at the counter or in 2′ lengths.", NOTE), PageBreak()]
+story += [t, Spacer(1, 8), Paragraph("All the plywood parts come out of one 2′ × 4′ panel. Buy exterior-glue plywood (CDX or BC): interior project panels come apart when they stay wet. If your store has no 2′ × 4′ exterior panels, most will cut a sheet for you. The 6″ PVC is usually sold by the foot at the counter or in 2′ lengths.", NOTE), PageBreak()]
 
 # ---------- page 7: details ----------
 story.append(Paragraph("Details of the homemade parts", H2))
