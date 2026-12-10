@@ -68,6 +68,11 @@ textarea{min-height:120px;resize:vertical}
 h3{font:700 21px "Barlow Condensed",Barlow,sans-serif;margin:18px 0 6px}
 #wChk ul{padding-left:20px;margin:12px 0 0}#wChk li{margin-bottom:6px}#wCut p{margin:0 0 10px;max-width:75ch}
 tr.hi td{background:var(--sel);font-weight:600}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:8px}.vh .zb{min-height:32px;padding:3px 10px;font-size:14px}.view .fig{cursor:zoom-in}
+dialog.zoomD{width:min(1200px,96vw);height:min(900px,92vh);max-width:none;max-height:none;padding:0;overflow:hidden}dialog.zoomD::backdrop{background:rgba(20,24,26,.6)}
+.zbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1.5px solid var(--line)}.zbar b{font:700 22px "Barlow Condensed",sans-serif}.zbar .row{margin-left:auto}.zbar button{min-width:44px}
+.zfig{position:relative;height:calc(100% - 58px);overflow:hidden;touch-action:none;cursor:grab;background:var(--panel)}.zfig canvas{position:absolute;inset:0;width:100%;height:100%}.zfig .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:5px}
+@media(max-width:600px){.zbar{padding:6px 8px}.zfig{height:calc(100% - 100px)}}
 .pfig{position:relative;width:100%;max-width:720px;aspect-ratio:600/420}.pfig canvas{position:absolute;inset:0;width:100%;height:100%}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:9}
 dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);color:var(--ink);max-width:min(560px,92vw)}
@@ -102,11 +107,16 @@ dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);co
 <div class="band">
   <h2>Shop drawings</h2>
   <div class="views">
-    <div class="view"><b>Front</b><div class="fig"><canvas id="vF"></canvas></div></div>
-    <div class="view"><b>Side</b><div class="fig"><canvas id="vS"></canvas></div></div>
-    <div class="view"><b>Top</b><div class="fig"><canvas id="vT"></canvas></div></div>
+    <div class="view"><div class="vh"><b>Front</b><button class="zb" data-z="F" aria-label="Zoom the front drawing">⤢ Zoom</button></div><div class="fig" data-z="F"><canvas id="vF"></canvas></div></div>
+    <div class="view"><div class="vh"><b>Side</b><button class="zb" data-z="S" aria-label="Zoom the side drawing">⤢ Zoom</button></div><div class="fig" data-z="S"><canvas id="vS"></canvas></div></div>
+    <div class="view"><div class="vh"><b>Top</b><button class="zb" data-z="T" aria-label="Zoom the top drawing">⤢ Zoom</button></div><div class="fig" data-z="T"><canvas id="vT"></canvas></div></div>
   </div>
 </div>
+
+<dialog id="zoomD" class="zoomD" aria-label="Zoomed drawing">
+  <div class="zbar"><b id="zT"></b><span class="note" id="zPct"></span><div class="row"><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button><button id="zFit">Fit</button><button id="zClose" class="pri">Close</button></div></div>
+  <div class="zfig" id="zFig"><canvas id="zCv"></canvas><div class="hint">Pinch or scroll to zoom · drag to move · double-tap to zoom in</div></div>
+</dialog>
 
 <div class="band" id="windB" hidden>
   <h2>Wind check</h2>
@@ -376,18 +386,27 @@ function drawView(cv, kind) {
   const pal = { "--acc": probe("--acc"), "--line": probe("--line"), "--panel": probe("--panel") };
   drawViewInto(x, W, H, kind, { color: probe("--ink"), getPropertyValue: (k) => pal[k] || "" });
 }
-function drawViewInto(x, W, H, kind, cs) {
+function drawViewInto(x, W, H, kind, cs, zm) {
   const parts = opt().parts; if (!parts.length) return; const ink = cs.color, acc = cs.getPropertyValue("--acc").trim() || "#d4570f", line = cs.getPropertyValue("--line").trim() || "#ccc";
   const pr = (q) => kind === "F" ? [q[0], -q[1]] : kind === "S" ? [-q[2], -q[1]] : [q[0], q[2]];
   const polys = parts.map((p) => ({ p, h: hull(pts(p).map(pr)) }));
   let all = polys.flatMap((o) => o.h);
   const mnx = Math.min(...all.map((q) => q[0])), mxx = Math.max(...all.map((q) => q[0])), mny = Math.min(...all.map((q) => q[1])), mxy = Math.max(...all.map((q) => q[1]));
-  const pad = 46, s = Math.min((W - pad * 2) / Math.max(1, mxx - mnx), (H - pad * 2) / Math.max(1, mxy - mny)), ox = (W - (mxx - mnx) * s) / 2 - mnx * s, oy = (H - (mxy - mny) * s) / 2 - mny * s + 6;
+  let pad = 46, s = Math.min((W - pad * 2) / Math.max(1, mxx - mnx), (H - pad * 2) / Math.max(1, mxy - mny)), ox = (W - (mxx - mnx) * s) / 2 - mnx * s, oy = (H - (mxy - mny) * s) / 2 - mny * s + 6; if (zm) { s *= zm.z; ox = ox * zm.z + zm.px; oy = oy * zm.z + zm.py; }
   const T = (q) => [ox + q[0] * s, oy + q[1] * s];
   // far parts first so near outlines win
   const depth = (p) => kind === "F" ? -p.z : kind === "S" ? p.x : p.y; polys.sort((a, b) => depth(b.p) - depth(a.p));
   for (const o of polys) { x.beginPath(); o.h.forEach((q, i) => { const [a, b] = T(q); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.closePath();
     x.fillStyle = o.p.id === sel ? "rgba(226,98,27,.28)" : mat(o.p.mat).color + "44"; x.fill(); x.strokeStyle = o.p.id === sel ? acc : ink; x.lineWidth = o.p.id === sel ? 2 : 1.1; x.stroke(); }
+  // zoomed in: name and size on each part big enough to read, smallest first, no overlaps
+  if (zm && zm.z >= 2) { const placed = [], items = polys.map((o) => { const pts2 = o.h.map(T), xs = pts2.map((q) => q[0]), ys = pts2.map((q) => q[1]); return { p: o.p, l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; })
+      .filter((o) => o.r > 0 && o.l < W && o.b > 0 && o.t < H && (o.r - o.l > 34 || o.b - o.t > 34)).sort((a, b) => (a.r - a.l) * (a.b - a.t) - (b.r - b.l) * (b.b - b.t));
+    x.font = '600 13px Barlow, sans-serif'; x.textAlign = "center"; x.textBaseline = "middle";
+    for (const o of items) { const p = o.p, sz = p.shape === "blade" ? `${fmtFt(p.h)} blade, ${fmt(p.w)} → ${fmt(p.d)}` : p.shape && p.shape !== "box" ? (mat(p.mat).kind === "each" ? mat(p.mat).name : `⌀${fmt(p.w)} × ${fmtFt(p.h)}`) : `${fmt(p.w)} × ${fmt(p.h)} × ${fmt(p.d)}`;
+      const cx = Math.max(70, Math.min(W - 70, (Math.max(o.l, 0) + Math.min(o.r, W)) / 2)), cy = Math.max(24, Math.min(H - 40, (Math.max(o.t, 0) + Math.min(o.b, H)) / 2)), tw = Math.max(x.measureText(p.name).width, x.measureText(sz).width) + 12, r = [cx - tw / 2, cy - 18, tw, 36];
+      if (placed.some((q) => r[0] < q[0] + q[2] && q[0] < r[0] + r[2] && r[1] < q[1] + q[3] && q[1] < r[1] + r[3])) continue; placed.push(r);
+      x.fillStyle = cs.getPropertyValue("--panel").trim() || "#fff"; x.globalAlpha = 0.9; x.fillRect(...r); x.globalAlpha = 1; x.strokeStyle = acc; x.lineWidth = 1; x.strokeRect(...r);
+      x.fillStyle = ink; x.fillText(p.name, cx, cy - 8); x.fillStyle = acc; x.fillText(sz, cx, cy + 9); } }
   // overall dimensions
   x.strokeStyle = acc; x.fillStyle = acc; x.lineWidth = 1; x.font = '600 14px "Barlow Condensed", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle";
   const [a0, b0] = T([mnx, mny]), [a1, b1] = T([mxx, mxy]);
@@ -438,7 +457,7 @@ function render() {
   $("cut").innerHTML = list.map((r) => `<tr><td class="n">${r.qty}</td><td>${esc([...r.names].join(", "))}</td><td>${esc(r.m.name)}</td><td class="n">${esc(r.txt)}</td></tr>`).join("");
   $("buy").innerHTML = buy.map((r) => `<tr><td>${esc(r.qty)}${r.warn ? `<div class="warn">${esc(r.warn)}</div>` : ""}</td><td>${esc(r.m.name)}</td><td class="n">$<input data-price="${esc(r.m.id)}" value="${price(r.m).toFixed(2)}" inputmode="decimal" aria-label="Price for ${esc(r.m.name)}">${esc(r.unit)}</td><td class="n">${money(r.cost)}</td></tr>`).join("");
   $("tot").textContent = money(tot);
-  renderWind(list); build3d(); for (const [id, k] of [["vF", "F"], ["vS", "S"], ["vT", "T"]]) drawView($(id), k);
+  renderWind(list); if ($("zoomD").open) drawZoom(); build3d(); for (const [id, k] of [["vF", "F"], ["vS", "S"], ["vT", "T"]]) drawView($(id), k);
 }
 const matOpts = (cur) => { const g = new Map(); for (const m of mats()) { const k = groupOf(m); if (!g.has(k)) g.set(k, []); g.get(k).push(m); }
   return [...g].map(([k, ms]) => `<optgroup label="${esc(k)}">${ms.map((m) => `<option value="${esc(m.id)}"${m.id === cur ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup>`).join(""); };
@@ -613,6 +632,27 @@ function pdfOf(jpg, px, py) { const enc = new TextEncoder(), parts = [], offs = 
   obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>")); obj(2, () => put("<< /Type /Pages /Kids [3 0 R] /Count 1 >>")); obj(3, () => put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>"));
   obj(4, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`)); obj(5, () => { put(`<< /Type /XObject /Subtype /Image /Width ${px} /Height ${py} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put("\nendstream"); });
   const xr = len; put(`xref\n0 6\n0000000000 65535 f \n${offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`); return new Blob(parts, { type: "application/pdf" }); }
+// ---------- zoomed drawing: pinch, wheel or buttons zoom about a point; drag pans
+let Z = { kind: "F", z: 1, px: 0, py: 0 }; const zPtr = new Map(); let zPinch = null, zTap = 0;
+function drawZoom() { const f = $("zFig"), cv = $("zCv"), W = f.clientWidth, H = f.clientHeight; if (!W || !H) return; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); const pal = { "--acc": probeVar("--acc"), "--line": probeVar("--line"), "--panel": probeVar("--panel") };
+  drawViewInto(x, W, H, Z.kind, { color: probeVar("--ink"), getPropertyValue: (k) => pal[k] || "" }, Z); $("zPct").textContent = Math.round(Z.z * 100) + "%"; }
+function zoomAt(f, mx, my) { const nz = Math.max(1, Math.min(30, Z.z * f)); Z.px = mx - (mx - Z.px) * (nz / Z.z); Z.py = my - (my - Z.py) * (nz / Z.z); Z.z = nz; if (nz === 1) Z.px = Z.py = 0; drawZoom(); }
+function openZoom(k) { Z = { kind: k, z: 1, px: 0, py: 0 }; $("zT").textContent = { F: "Front", S: "Side", T: "Top" }[k] + " · " + (S.name || ""); $("zoomD").showModal(); requestAnimationFrame(drawZoom); }
+document.querySelector(".views").addEventListener("click", (e) => { const t = e.target.closest("[data-z]"); if (t) openZoom(t.dataset.z); });
+const zMid = () => { const f = $("zFig"); return [f.clientWidth / 2, f.clientHeight / 2]; };
+$("zIn").onclick = () => zoomAt(1.5, ...zMid()); $("zOut").onclick = () => zoomAt(1 / 1.5, ...zMid()); $("zFit").onclick = () => { Z.z = 1; Z.px = Z.py = 0; drawZoom(); }; $("zClose").onclick = () => $("zoomD").close();
+$("zoomD").addEventListener("click", (e) => { if (e.target === $("zoomD")) $("zoomD").close(); });
+const zLocal = (e) => { const b = $("zFig").getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+$("zFig").addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), ...zLocal(e)); }, { passive: false });
+$("zFig").addEventListener("pointerdown", (e) => { $("zFig").setPointerCapture(e.pointerId); zPtr.set(e.pointerId, zLocal(e)); zPinch = null;
+  const now = Date.now(); if (zPtr.size === 1 && now - zTap < 300) zoomAt(2, ...zLocal(e)); zTap = now; });
+$("zFig").addEventListener("pointermove", (e) => { if (!zPtr.has(e.pointerId)) return; const p = zLocal(e), q = zPtr.get(e.pointerId);
+  if (zPtr.size === 1) { Z.px += p[0] - q[0]; Z.py += p[1] - q[1]; zPtr.set(e.pointerId, p); drawZoom(); return; }
+  zPtr.set(e.pointerId, p); const [a, b] = [...zPtr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  if (zPinch) { Z.px += m[0] - zPinch.m[0]; Z.py += m[1] - zPinch.m[1]; zoomAt(d / zPinch.d, ...m); } zPinch = { d, m }; });
+const zUp = (e) => { zPtr.delete(e.pointerId); zPinch = null; }; $("zFig").addEventListener("pointerup", zUp); $("zFig").addEventListener("pointercancel", zUp);
+new ResizeObserver(() => $("zoomD").open && drawZoom()).observe($("zFig"));
 // ---------- start
 new ResizeObserver(() => { for (const [id, k] of [["vF", "F"], ["vS", "S"], ["vT", "T"]]) drawView($(id), k); }).observe(document.querySelector(".views"));
 init3d(); render();
