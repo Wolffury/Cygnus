@@ -80,6 +80,29 @@ dialog.zoomD{width:min(1200px,96vw);height:min(900px,92vh);max-width:none;max-he
 dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);color:var(--ink);max-width:min(560px,92vw)}
 @media(max-width:900px){.main,.cols{grid-template-columns:minmax(0,1fr)}.views{grid-template-columns:minmax(0,1fr)}.stage{height:52vh}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:5px 4px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:root{--good:light-dark(#2e7d32,#7cc47f);--warn:light-dark(#9a5b00,#f0b44c);--bad:light-dark(#c62828,#ff8a80)}
+.modes{display:flex;gap:6px;padding-top:10px;padding-bottom:0}.modes button{min-height:38px}.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body.simmode .band:not(.top):not(.modes):not(.sim){display:none}body.simmode .top .row{display:none}
+.simhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:end;margin-bottom:14px}
+.simgrid{display:grid;grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(270px,340px);gap:16px;align-items:start}
+@media(max-width:1150px){.simgrid{grid-template-columns:minmax(250px,300px) minmax(0,1fr)}.simout{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.simout>.card{margin-top:0!important}}
+@media(max-width:760px){.simgrid{grid-template-columns:minmax(0,1fr)}}
+.sf{margin-bottom:10px}.sf .lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sf label{font-size:14px}.sf .rd{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.sf .rd input{width:5.2em;min-height:30px;padding:2px 6px;text-align:right;font-size:15px}.sf .rd span{font-size:13px;color:var(--mut);min-width:2.6em}
+.sf input[type=range]{width:100%;min-height:24px;padding:0;border:0;background:none;accent-color:var(--acc)}.sf .sub{font-size:12px;color:var(--mut)}
+.simsticky{display:none}@media(max-width:760px){.simsticky{display:block;position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1.5px solid var(--line);padding:8px 0;margin-bottom:10px;font-weight:600}.simsticky b{font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--acc)}}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}.chk input{width:20px;min-height:20px}
+.sfig{position:relative;width:100%;aspect-ratio:640/460}.sfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.statusrow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;padding:4px 10px;border-radius:999px;border:2px solid currentColor}.badge.ok{color:var(--good)}.badge.warn{color:var(--warn)}.badge.bad{color:var(--bad)}
+.tip{position:relative}.tipb{min-height:28px;min-width:28px;padding:0;border-radius:50%;font-size:14px}.tipt{display:none;position:absolute;right:0;top:34px;z-index:5;width:min(300px,80vw);background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4}
+.tip:hover .tipt,.tip:focus-within .tipt{display:block}
+.big2{font:700 44px/1 "Barlow Condensed",sans-serif;color:var(--acc);margin-top:6px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:12px;font-size:15px}.kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.chart{position:relative;height:200px}.chart canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.ctip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%)}
+.bal .br{margin-bottom:8px}.bal .bl{display:flex;justify-content:space-between;font-size:14px}.bal .bt{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:3px}.bal .bf{height:100%;background:var(--acc);border-radius:5px}.bal .loss{font-size:13px;color:var(--mut);margin:-2px 0 8px 12px}
+.tests{padding-left:4px;list-style:none;margin:8px 0 0}.tests li{margin-bottom:4px;font-size:14px}.tests .p{color:var(--good);font-weight:700}.tests .f{color:var(--bad);font-weight:700}
 </style>
 
 <div class="band top">
@@ -92,6 +115,38 @@ dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);co
     <button class="pri" id="pdf">Cut sheet PDF</button>
   </div>
 </div>
+
+<nav class="band modes" aria-label="Parts of the app"><button id="mWork" aria-pressed="true">Workbench</button><button id="mSim" aria-pressed="false">Wind pump simulator</button></nav>
+
+<section class="band sim" id="sim" hidden aria-label="Savonius wind pump simulator">
+  <div class="simhead">
+    <div><h2 style="margin:0">Savonius wind pump</h2><p class="note" style="margin:2px 0 0">Wind turns a drum-style rotor on an upright shaft; a crank at the bottom strokes a pump; two check valves lift water. No electricity, no battery.</p></div>
+    <div class="row"><button id="simReset">Reset to defaults</button><button id="simCopy">Copy scenario</button></div>
+  </div>
+  <div class="simsticky" id="simSticky" aria-hidden="true"></div>
+  <div class="simgrid">
+    <div class="card simin" id="simIn"><h3 style="margin-top:0">Inputs</h3><div id="simFields"></div>
+      <label class="chk"><input type="checkbox" id="simFly" data-s="fly"> Flywheel on the crank</label>
+      <p class="note" style="margin:4px 0 0">A heavy disc on the shaft carries the rotor through the hardest part of each stroke, so it only needs the average torque once it's turning. It still has to start.</p>
+    </div>
+    <div class="simmid">
+      <div class="card"><div class="sfig"><canvas id="simCv" role="img" aria-label="Animated side view of the wind pump"></canvas></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><span class="note" id="simAnimNote"></span><button id="simPlay">❚❚ Pause</button></div></div>
+      <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Where the wind's power goes</h3><div id="simBal" class="bal"></div></div>
+      <details class="card" style="margin-top:14px" id="simTests"><summary><b>Self-checks</b> <span id="simTestSum" class="note"></span></summary><ul id="simTestList" class="tests"></ul></details>
+    </div>
+    <div class="simout">
+      <div class="card">
+        <div class="statusrow"><span class="badge" id="simBadge"></span><span class="tip"><button class="tipb" aria-describedby="simWhy" aria-label="Why this status">?</button><span class="tipt" role="tooltip" id="simWhy"></span></span></div>
+        <div class="big2" id="simQ"></div><div class="note" id="simQd"></div>
+        <div class="kv" id="simKV"></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Flow vs wind speed, this rotor and pump</h3><div class="chart"><canvas id="chW" aria-label="Line chart of flow against wind speed"></canvas><div class="ctip" hidden></div></div></div>
+      <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Flow vs pump bore, this wind</h3><div class="chart"><canvas id="chB" aria-label="Line chart of flow against pump bore"></canvas><div class="ctip" hidden></div></div></div>
+      <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Built to last</h3><ul class="steps" id="simDur"></ul></div>
+    </div>
+  </div>
+</section>
 
 <div class="band main">
   <div>
@@ -472,7 +527,7 @@ function buying(list) {
 // ---------- render
 function render() {
   if (sel && !opt().parts.some((p) => p.id === sel)) sel = null;
-  $("title").textContent = S.name || "Prototype Bench"; if (document.activeElement !== $("pname")) $("pname").value = S.name; if (document.activeElement !== $("oname")) $("oname").value = opt().name;
+  $("title").textContent = typeof simOn !== "undefined" && simOn ? "Wind pump simulator" : S.name || "Prototype Bench"; if (typeof simOn !== "undefined" && simOn) { simSyncUI(); simRender(); } if (document.activeElement !== $("pname")) $("pname").value = S.name; if (document.activeElement !== $("oname")) $("oname").value = opt().name;
   if (document.activeElement !== $("notes")) $("notes").value = S.notes || "";
   $("opts").innerHTML = S.options.map((o, i) => `<button data-o="${i}" aria-pressed="${i === S.cur}">${esc(o.name)}</button>`).join("") + `<button id="dupO" title="Copy this option to try a change">+ Copy as new option</button>` + (S.options.length > 1 ? `<button id="delO">Remove option</button>` : "");
   $("addMat").innerHTML = matOpts($("addMat").value);
@@ -730,6 +785,156 @@ new ResizeObserver(() => $("zoomD").open && drawZoom()).observe($("zFig"));
 // ---------- start
 new ResizeObserver(() => { for (const [id, k] of [["vF", "F"], ["vS", "S"], ["vT", "T"]]) drawView($(id), k); }).observe(document.querySelector(".views"));
 init3d(); render();
+// ---------- Savonius wind pump simulator: a pure model plus its page. SI units inside; cm and inches only at the inputs.
+const G = 9.81, IN = 0.0254;
+const SIM_DEF = [
+  { k: "v", l: "Wind speed", u: "m/s", min: 0, max: 10, step: 0.1, d: 4 },
+  { k: "D", l: "Rotor diameter D", u: "m", min: 0.4, max: 1.5, step: 0.05, d: 1 },
+  { k: "H", l: "Rotor height", u: "m", min: 0.4, max: 1.5, step: 0.05, d: 1 },
+  { k: "cp", l: "Power coefficient Cp", u: "", min: 0.1, max: 0.3, step: 0.01, d: 0.2, tip: "Share of the wind's power the rotor catches. Savonius rotors manage about 0.15 to 0.25." },
+  { k: "lam", l: "Tip-speed ratio λ", u: "", min: 0.5, max: 1.2, step: 0.05, d: 0.8, tip: "Rotor edge speed ÷ wind speed. Savonius rotors run slow, about 0.6 to 1." },
+  { k: "bore", l: "Pump bore d", u: "cm", min: 2, max: 10, step: 0.1, d: 5 },
+  { k: "s", l: "Stroke length s", u: "cm", min: 2, max: 10, step: 0.1, d: 5 },
+  { k: "k", l: "Strokes per rotor turn", u: "", min: 1, max: 4, step: 1, d: 2, tip: "1 is a plain crank. 2 to 4 needs a cam or more pumps: more water per turn, more torque, more parts." },
+  { k: "em", l: "Mechanical efficiency", u: "", min: 0.4, max: 0.9, step: 0.01, d: 0.7, tip: "Bearings, crank and pump friction." },
+  { k: "ev", l: "Volumetric efficiency", u: "", min: 0.5, max: 0.95, step: 0.01, d: 0.85, tip: "Share of each stroke that actually leaves the outlet; the rest leaks back past valves and seals." },
+  { k: "hIn", l: "Lift height h", u: "in", min: 2, max: 400, step: 0.5, d: 20, tip: "From the water surface to the outlet." },
+  { k: "hours", l: "Effective wind hours a day", u: "h", min: 0, max: 24, step: 0.5, d: 8 },
+  { k: "rhoA", l: "Air density", u: "kg/m³", min: 1, max: 1.35, step: 0.005, d: 1.225 },
+  { k: "rhoW", l: "Water density", u: "kg/m³", min: 990, max: 1030, step: 1, d: 1000 },
+];
+const simDefaults = () => Object.assign(Object.fromEntries(SIM_DEF.map((f) => [f.k, f.d])), { fly: false });
+const fin = (n, d = 0) => (Number.isFinite(n) ? n : d);
+// the model: pure, no page access
+function simModel(i) {
+  const v = Math.max(0, fin(+i.v)), D = Math.max(0.01, fin(+i.D, 1)), Hr = Math.max(0.01, fin(+i.H, 1)), cp = fin(+i.cp), lam = fin(+i.lam), em = fin(+i.em), ev = fin(+i.ev), k = Math.max(1, Math.round(fin(+i.k, 1)));
+  const d = fin(+i.bore) / 100, s = fin(+i.s) / 100, h = Math.max(0, fin(+i.hIn) * IN), rhoA = fin(+i.rhoA, 1.225), rhoW = fin(+i.rhoW, 1000), hours = Math.max(0, fin(+i.hours));
+  const A = D * Hr, Pwind = 0.5 * rhoA * A * v ** 3, Protor = cp * Pwind, omega = lam * v / (D / 2), rpm = omega * 60 / (2 * Math.PI);
+  const Abore = Math.PI / 4 * d * d, Vrev = Abore * s * k, Qideal = Vrev * rpm / 60, Qact = Qideal * ev, PhydReq = rhoW * G * Qact * h, Pavail = Protor * em;
+  // torque: the rotor's torque at its running speed vs the pump's load at the crank.
+  // Lifting force F = ρ·g·h·(bore area). Peak crank torque = F·(s/2)·k (k lobes squeeze k strokes into a turn); average = F·s·k/2π. Both ÷ mechanical efficiency.
+  const F = rhoW * G * h * Abore, Tpeak = F * (s / 2) * k / em, Tmean = F * s * k / (2 * Math.PI) / em, Treq = i.fly ? Tmean : Tpeak, Trotor = omega > 1e-9 ? Protor / omega : 0;
+  let status = "pumping"; if (v <= 1e-9 || Pavail < PhydReq || Pavail <= 0) status = "stalled"; else if (Trotor < Treq) status = "torque";
+  const Q = status === "pumping" ? Qact : 0, Phyd = rhoW * G * Q * h;
+  return { v, A, Pwind, Protor, omega, rpm, Vrev, Qideal, Qact, Q, Lmin: Q * 60000, Lday: Q * 1000 * 3600 * hours, PhydReq, Phyd, Pavail, F, Tpeak, Tmean, Treq, Trotor, status, eff: Pwind > 0 ? Phyd / Pwind : 0, h, k };
+}
+// self-checks: the acceptance tests, run on the model
+function simTests() {
+  const base = simDefaults(), t = [], ok = (name, pass, detail) => { t.push({ name, pass: !!pass, detail }); console.assert(pass, "Wind pump check failed: " + name, detail); };
+  const m = simModel({ ...base, v: 4, D: 1, H: 1, cp: 0.2 }), pw = 0.5 * 1.225 * 1 * 1 * 64;
+  ok("P_wind and P_rotor match the formulas at 4 m/s, 1 × 1 m, Cp 0.20", Math.abs(m.Pwind - pw) < 1e-9 && Math.abs(m.Protor - 0.2 * pw) < 1e-9, `P_wind ${m.Pwind.toFixed(2)} W (expect ${pw.toFixed(2)}), P_rotor ${m.Protor.toFixed(2)} W (expect ${(0.2 * pw).toFixed(2)})`);
+  const sweep = []; for (let b = 2; b <= 10.0001; b += 0.25) sweep.push(simModel({ ...base, bore: b })); const firstStop = sweep.findIndex((r) => r.status !== "pumping"), rising = sweep.slice(0, firstStop < 0 ? sweep.length : firstStop).every((r, i, a) => !i || r.Q > a[i - 1].Q);
+  ok("Bigger bore gives more flow until torque limits it", rising && firstStop > 0 && sweep[firstStop].status === "torque", firstStop > 0 ? `flow rises to ${sweep[firstStop - 1].Lmin.toFixed(1)} L/min at ${(2 + (firstStop - 1) * 0.25).toFixed(2)} cm, then ${sweep[firstStop].status === "torque" ? "torque-limited" : sweep[firstStop].status}` : "no limit found");
+  const lifts = [20, 60, 200, 1000].map((hIn) => simModel({ ...base, hIn })); ok("Higher lift reduces or stops flow", lifts.every((r, i, a) => !i || r.Q <= a[i - 1].Q) && lifts[lifts.length - 1].Q === 0, lifts.map((r, i) => `${[20, 60, 200, 1000][i]} in: ${r.Lmin.toFixed(1)} L/min`).join(", "));
+  const z = simModel({ ...base, v: 0 }), allFinite = Object.values(z).every((x) => typeof x !== "number" || Number.isFinite(x)); ok("Zero wind: zero flow, Stalled, no errors", z.Q === 0 && z.status === "stalled" && allFinite, `flow ${z.Lmin} L/min, status ${z.status}, all numbers finite: ${allFinite}`);
+  const a4 = simModel({ ...base, v: 4 }), a8 = simModel({ ...base, v: 8 }), ratio = a8.Pavail / a4.Pavail; ok("Doubling wind speed gives 8× the power (cube law)", Math.abs(ratio - 8) < 1e-9, `${a8.Pavail.toFixed(2)} W ÷ ${a4.Pavail.toFixed(2)} W = ${ratio.toFixed(3)}`);
+  return t;
+}
+// ---------- page
+var simOn = false; let simPlay = !matchMedia("(prefers-reduced-motion: reduce)").matches, simTh = 0, simLast = 0, simM = null, simInP = [], simUpP = [], simDrops = [];
+const simIn = () => ({ ...simDefaults(), ...(S.sim || {}) });
+const simFmt = (f, v) => (f.step >= 1 ? String(Math.round(v)) : f.step >= 0.1 ? (+v).toFixed(1) : f.step >= 0.01 ? (+v).toFixed(2) : (+v).toFixed(3));
+$("simFields").innerHTML = SIM_DEF.map((f) => `<div class="sf"><div class="lh"><label for="sr_${f.k}">${esc(f.l)}${f.tip ? ` <span class="tip"><button class="tipb" type="button" aria-label="About ${esc(f.l)}" aria-describedby="st_${f.k}" style="min-height:20px;min-width:20px;font-size:12px">?</button><span class="tipt" role="tooltip" id="st_${f.k}">${esc(f.tip)}</span></span>` : ""}</label>
+  <span class="rd"><input id="sn_${f.k}" data-s="${f.k}" inputmode="decimal" aria-label="${esc(f.l)} value"><span>${esc(f.u)}</span></span></div>
+  <input type="range" id="sr_${f.k}" data-s="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}">${f.k === "hIn" ? '<div class="sub" id="simHm"></div>' : ""}</div>`).join("");
+function simSyncUI() { const i = simIn(); for (const f of SIM_DEF) { if (document.activeElement !== $("sn_" + f.k)) $("sn_" + f.k).value = simFmt(f, i[f.k]); $("sr_" + f.k).value = i[f.k]; } $("simFly").checked = !!i.fly; }
+function simSet(k, v) { S.sim = { ...simIn(), [k]: v }; persist(); simRender(); }
+$("simIn").addEventListener("input", (e) => { const k = e.target.dataset.s; if (!k) return; if (k === "fly") return simSet("fly", e.target.checked); const f = SIM_DEF.find((q) => q.k === k), v = parseFloat(e.target.value);
+  if (!Number.isFinite(v)) return; const c = e.target.type === "range" ? v : Math.min(f.max, Math.max(f.min, v)); if (e.target.type === "range") $("sn_" + k).value = simFmt(f, c); else $("sr_" + k).value = c; simSet(k, c); });
+$("simIn").addEventListener("change", (e) => { if (e.target.type !== "range" && e.target.dataset.s && e.target.dataset.s !== "fly") simSyncUI(); });
+$("simReset").onclick = () => { S.sim = simDefaults(); persist(); simSyncUI(); simRender(); toast("Back to the default rotor and pump"); };
+$("simCopy").onclick = async () => { const i = simIn(), m = simModel(i), json = JSON.stringify({ model: "Savonius wind pump", inputs: { wind_speed_m_s: i.v, rotor_diameter_m: i.D, rotor_height_m: i.H, Cp: i.cp, tip_speed_ratio: i.lam, pump_bore_cm: i.bore, stroke_cm: i.s, strokes_per_rev: i.k, mechanical_efficiency: i.em, volumetric_efficiency: i.ev, lift_height_in: i.hIn, lift_height_m: +(i.hIn * IN).toFixed(4), wind_hours_per_day: i.hours, air_density_kg_m3: i.rhoA, water_density_kg_m3: i.rhoW, flywheel: !!i.fly }, result: { status: m.status, flow_L_min: +m.Lmin.toFixed(3), flow_L_day: +(m.Lday).toFixed(1), rotor_rpm: +m.rpm.toFixed(1) } }, null, 2);
+  try { await navigator.clipboard.writeText(json); toast("Scenario copied as JSON"); } catch { const ta = document.createElement("textarea"); ta.value = json; document.body.appendChild(ta); ta.select(); let done = false; try { done = document.execCommand("copy"); } catch {} ta.remove(); toast(done ? "Scenario copied as JSON" : "Copying is blocked here; Save file keeps the scenario with the project"); } };
+$("simPlay").onclick = () => { simPlay = !simPlay; $("simPlay").textContent = simPlay ? "❚❚ Pause" : "▶ Play"; };
+function setMode(on) { simOn = on; document.body.classList.toggle("simmode", on); $("sim").hidden = !on; $("mWork").setAttribute("aria-pressed", !on); $("mSim").setAttribute("aria-pressed", on); $("title").textContent = on ? "Wind pump simulator" : S.name || "Prototype Bench"; $("sub").textContent = on ? "Savonius rotor, crank and piston pump" : "Furniture and objects, built from real stock sizes";
+  try { localStorage.setItem("pb_mode", on ? "sim" : "work"); } catch {} if (on) { simSyncUI(); simRender(); } else render(); }
+$("mWork").onclick = () => setMode(false); $("mSim").onclick = () => setMode(true);
+const W2 = (w) => (w >= 100 ? Math.round(w) + " W" : w >= 10 ? w.toFixed(1) + " W" : w.toFixed(2) + " W");
+function simRender() { if (!simOn) return; const i = simIn(), m = simModel(i); simM = m; const st = { pumping: ["ok", "✓ Pumping"], stalled: ["bad", "■ Stalled"], torque: ["warn", "⚠ Torque-limited"] }[m.status];
+  $("simBadge").className = "badge " + st[0]; $("simBadge").textContent = st[1]; $("simSticky").innerHTML = `<span class="badge ${st[0]}">${st[1]}</span> <b>${m.Lmin.toFixed(m.Lmin < 10 ? 2 : 1)} L/min</b> · ${m.rpm.toFixed(0)} rpm`; $("simHm").textContent = `= ${(i.hIn * IN).toFixed(3)} m`;
+  $("simWhy").textContent = m.status === "pumping" ? `The rotor gives ${W2(m.Pavail)} at the pump, more than the ${W2(m.PhydReq)} the lift needs, and ${m.Trotor.toFixed(2)} N·m of torque against the ${m.Treq.toFixed(2)} N·m ${i.fly ? "average" : "peak"} the crank needs.`
+    : m.status === "stalled" ? (m.v <= 0 ? "No wind, so the rotor can't turn and nothing is lifted." : `Not enough power: the rotor gives ${W2(m.Pavail)} at the pump but lifting this much water ${(m.h).toFixed(2)} m at this speed takes ${W2(m.PhydReq)}. The rotor slows until it stops, so flow is zero. More wind, a bigger rotor, a smaller bore or a lower lift will start it.`)
+    : `Not enough torque: at the hardest point of each stroke the crank needs ${m.Treq.toFixed(2)} N·m but the rotor only gives ${m.Trotor.toFixed(2)} N·m, so it stops there and flow is zero. A smaller bore, shorter stroke, fewer strokes per turn, a bigger rotor${i.fly ? "" : " or a flywheel"} will fix it.`;
+  $("simQ").textContent = m.Lmin.toFixed(m.Lmin < 10 ? 2 : 1) + " L/min"; $("simQd").textContent = `${Math.round(m.Lday).toLocaleString()} L a day at ${i.hours} h of this wind`;
+  const kv = [["Rotor speed", m.rpm.toFixed(0) + " rpm"], ["Wind power through rotor", W2(m.Pwind)], ["Rotor power", W2(m.Protor)], ["Power at the pump", W2(m.Pavail)], ["Hydraulic power needed", W2(m.PhydReq)], ["System efficiency", (m.eff * 100).toFixed(1) + "%"], ["Rotor torque", m.Trotor.toFixed(2) + " N·m"], [`Torque needed (${i.fly ? "average" : "peak"})`, m.Treq.toFixed(2) + " N·m"], ["Water per turn", (m.Vrev * 1000 * i.ev).toFixed(3) + " L"]];
+  $("simKV").innerHTML = kv.map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join("");
+  const rows = [["Wind through the rotor", m.Pwind], ["Caught by the rotor", m.Protor], ["Reaches the pump", m.Pavail], ["Lifts water", m.Phyd]], losses = [["passes through, not caught", m.Pwind - m.Protor], ["bearings, crank, pump friction", m.Protor - m.Pavail], [m.status === "pumping" ? "spare power, leaks and valve losses" : "not used: the pump isn't turning", m.Pavail - m.Phyd]];
+  $("simBal").innerHTML = m.Pwind <= 0 ? '<p class="note">No wind, so no power to share out.</p>' : rows.map(([l, w], j) => `<div class="br"><div class="bl"><span>${l}</span><span>${W2(w)} · ${(w / m.Pwind * 100).toFixed(1)}%</span></div><div class="bt"><div class="bf" style="width:${Math.max(0, Math.min(100, w / m.Pwind * 100))}%"></div></div></div>${j < 3 ? `<div class="loss">− ${W2(Math.max(0, losses[j][1]))} ${losses[j][0]}</div>` : ""}`).join("");
+  const parts = 1 + (i.k > 1 ? 2 : 1) + 1 + 2; $("simDur").innerHTML = [`<b>${parts} moving parts</b>: rotor and shaft (one piece), ${i.k > 1 ? `a ${i.k}-lobe cam and follower` : "one crank and rod"}, the piston or diaphragm, and two flap valves.${i.k > 1 ? " Set strokes per turn to 1 for a plain crank: fewer parts to wear." : ""}`,
+    "Rotor from a plastic drum cut in half lengthwise, bolted between two plywood or HDPE end plates. Nothing to rust.", "Shaft on two sealed ball bearings, top and bottom; no gears or belts between rotor and pump.", "A diaphragm pump has no sliding seal to wear; rubber flap check valves are cheap and easy to replace.", "A Savonius rotor turns in wind from any direction: no tail, no yaw bearing.", "Tie a strap round the rotor in storms."].map((t) => `<li>${t}</li>`).join("");
+  $("simAnimNote").textContent = m.status === "pumping" ? `Turning ${m.rpm.toFixed(0)} rpm${m.rpm > 90 ? " (shown slowed down)" : ""}` : "Stopped";
+  simChart($("chW"), "v", 0, 10, 0.1, "Wind speed (m/s)", i.v, i); simChart($("chB"), "bore", 2, 10, 0.05, "Pump bore (cm)", i.bore, i); }
+// ---------- charts: one line, a marker at the current point, crosshair and tooltip on hover
+const simCharts = new Map();
+function simChart(cv, key, x0, x1, dx, xl, cur, inp) { const pts = []; for (let x = x0; x <= x1 + 1e-9; x += dx) pts.push([x, simModel({ ...inp, [key]: x }).Lmin]); const mk = [cur, simModel(inp).Lmin]; simCharts.set(cv, { pts, mk, xl, x0, x1, key }); drawChart(cv); }
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function drawChart(cv, hx) { const c = simCharts.get(cv); if (!c) return; const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); const ink = probeVar("--ink"), mut = probeVar("--mut"), line = probeVar("--line"), acc = probeVar("--acc"), panel = probeVar("--panel");
+  const L = 44, R = 12, T = 10, B = 34, ym = niceMax(Math.max(...c.pts.map((p) => p[1]), c.mk[1]) * 1.05), X = (v) => L + (v - c.x0) / (c.x1 - c.x0) * (W - L - R), Y = (v) => T + (1 - v / ym) * (H - T - B);
+  x.font = "12px Barlow, sans-serif"; x.fillStyle = mut; x.strokeStyle = line; x.lineWidth = 1; x.textAlign = "right"; x.textBaseline = "middle";
+  const lead = Math.round(ym / 10 ** Math.floor(Math.log10(ym))), nt = lead === 2 ? 4 : 5; for (let j = 0; j <= nt; j++) { const v = ym * j / nt, y = Y(v); x.beginPath(); x.moveTo(L, y); x.lineTo(W - R, y); x.stroke(); x.fillText(v >= 10 ? Math.round(v) : +v.toFixed(1), L - 6, y); }
+  x.textAlign = "center"; x.textBaseline = "top"; const step = (c.x1 - c.x0) / 4; for (let j = 0; j <= 4; j++) { const v = c.x0 + step * j; x.fillText(+v.toFixed(1), X(v), H - B + 6); } x.fillText(c.xl, L + (W - L - R) / 2, H - 15);
+  x.save(); x.translate(11, T + (H - T - B) / 2); x.rotate(-Math.PI / 2); x.textBaseline = "middle"; x.fillText("L/min", 0, 0); x.restore();
+  x.strokeStyle = acc; x.lineWidth = 2; x.lineJoin = "round"; x.beginPath(); c.pts.forEach((p, j) => { const px = X(p[0]), py = Y(p[1]); if (j && Math.abs(p[1] - c.pts[j - 1][1]) > ym * 0.02 && (p[1] === 0 || c.pts[j - 1][1] === 0)) { x.lineTo(px, Y(c.pts[j - 1][1])); } j ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
+  x.fillStyle = acc; x.strokeStyle = panel; x.lineWidth = 2; x.beginPath(); x.arc(X(c.mk[0]), Y(c.mk[1]), 5, 0, 7); x.fill(); x.stroke();
+  const tip = cv.parentElement.querySelector(".ctip"); if (hx == null) { tip.hidden = true; return; } const v = c.x0 + (hx - L) / (W - L - R) * (c.x1 - c.x0); if (v < c.x0 || v > c.x1) { tip.hidden = true; return; }
+  const p = c.pts.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a)); x.strokeStyle = mut; x.lineWidth = 1; x.setLineDash([3, 3]); x.beginPath(); x.moveTo(X(p[0]), T); x.lineTo(X(p[0]), H - B); x.stroke(); x.setLineDash([]);
+  x.fillStyle = ink; x.beginPath(); x.arc(X(p[0]), Y(p[1]), 4, 0, 7); x.fill(); tip.hidden = false; tip.style.left = Math.max(60, Math.min(W - 60, X(p[0]))) + "px"; tip.style.top = Y(p[1]) + "px";
+  const st = simModel({ ...simIn(), [c.key]: p[0] }).status; tip.textContent = `${p[0].toFixed(c.key === "v" ? 1 : 2)} ${c.key === "v" ? "m/s" : "cm"}: ${p[1].toFixed(2)} L/min${st === "pumping" ? "" : st === "stalled" ? " · stalled" : " · torque-limited"}`; }
+for (const id of ["chW", "chB"]) { const cv = $(id); cv.addEventListener("pointermove", (e) => drawChart(cv, e.clientX - cv.getBoundingClientRect().left)); cv.addEventListener("pointerleave", () => drawChart(cv)); new ResizeObserver(() => simOn && drawChart(cv)).observe(cv); }
+// ---------- animated side view: rotor, crank, horizontal piston pump, valves, riser to the outlet
+for (let j = 0; j < 8; j++) simInP.push(j / 8); for (let j = 0; j < 16; j++) simUpP.push(j / 16);
+function drawSim(dt) { const cv = $("simCv"), W = cv.clientWidth, H = cv.clientHeight; if (!W || !H || !simM) return; const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const x = cv.getContext("2d"), k0 = W / 640, i = simIn(), m = simM, run = m.status === "pumping"; x.setTransform(dpr * k0, 0, 0, dpr * k0, 0, 0);
+  const ink = probeVar("--ink"), mut = probeVar("--mut"), acc = probeVar("--acc"), steel = probeVar("--steel"), panel = probeVar("--panel"), line = probeVar("--line"), water = "#3d8fd1";
+  x.fillStyle = panel; x.fillRect(0, 0, 640, 460);
+  const rev = run ? Math.min(m.rpm / 60, 1.5) : 0; if (simPlay) simTh += dt * rev * 2 * Math.PI; const th = simTh, kk = m.k, ph = kk * th, sn = Math.sin(ph), outO = run ? Math.max(0, -sn) : 0, inO = run ? Math.max(0, sn) : 0;
+  // wind arrows
+  x.strokeStyle = mut; x.lineWidth = 2; x.setLineDash([14, 10]); x.lineDashOffset = -(performance.now() / 1000) * (m.v * 18); for (const yy of [70, 110, 150]) { x.beginPath(); x.moveTo(8, yy); x.lineTo(54, yy); x.stroke(); } x.setLineDash([]);
+  x.fillStyle = mut; x.font = "600 13px Barlow, sans-serif"; x.textBaseline = "middle"; x.textAlign = "left"; x.fillText(`${m.v.toFixed(1)} m/s`, 8, 186);
+  // rotor: width ∝ D, height ∝ H, two half-drum buckets seen from the side
+  const cx = 150, Rp = Math.max(40, Math.min(84, i.D * 64)), Hp = Math.max(80, Math.min(170, i.H * 130)), top = 40, bot = top + Hp;
+  x.strokeStyle = ink; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, top - 14); x.lineTo(cx, 338); x.stroke();
+  const buckets = [0, Math.PI].map((o) => { const a = th + o, ox = Math.cos(a) * Rp / 2, oz = Math.sin(a) * Rp / 2, xs = [], zs = []; for (let j = 0; j <= 12; j++) { const b = a + j / 12 * Math.PI; xs.push(cx + ox + Math.cos(b) * Rp / 2); zs.push(oz + Math.sin(b) * Rp / 2); } return { l: Math.min(...xs), r: Math.max(...xs), z: zs.reduce((p, q) => p + q, 0) / zs.length }; }).sort((a, b) => a.z - b.z);
+  for (const b of buckets) { x.fillStyle = steel; x.globalAlpha = 0.35 + 0.4 * (b.z / Rp + 0.5); x.fillRect(b.l, top, b.r - b.l, Hp); x.globalAlpha = 1; x.strokeStyle = ink; x.lineWidth = 1.5; x.strokeRect(b.l, top, b.r - b.l, Hp); }
+  x.strokeStyle = ink; x.lineWidth = 2; x.fillStyle = panel; for (const yy of [top, bot]) { x.beginPath(); x.ellipse(cx, yy, Rp + 6, 7, 0, 0, 7); x.fill(); x.stroke(); }
+  x.fillStyle = ink; x.fillRect(cx - 9, bot + 18, 18, 8); x.fillRect(cx - 9, 330, 18, 8); // bearings
+  // crank at the bottom of the shaft (k lobes act like k cranks a turn)
+  const strokePx = Math.max(14, Math.min(60, i.s * 7)), rc = strokePx / 2, cy = 352; x.strokeStyle = mut; x.lineWidth = 2; x.beginPath(); x.ellipse(cx, cy, rc + 8, 6, 0, 0, 7); x.stroke();
+  const pinX = cx + rc * Math.cos(ph), pinY = cy + 5 * Math.sin(ph); x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(cx, 338); x.lineTo(cx, cy); x.lineTo(pinX, pinY); x.stroke();
+  // pump: horizontal cylinder, piston face moves right on the delivery stroke
+  const c0 = 232, c1 = 352, py0 = 336, py1 = 368, pistL = c0 + 4 + rc * (1 + Math.cos(ph)) * 0.999, pistR = pistL + 14, rodL = 196 + rc * (1 + Math.cos(ph));
+  x.fillStyle = water; x.globalAlpha = 0.45; x.fillRect(pistR, py0, c1 - pistR, py1 - py0); x.globalAlpha = 1;
+  const sumpTop = 404, outY = Math.max(40, sumpTop - Math.max(70, Math.min(340, i.hIn * 12))), riser = 330;
+  x.fillStyle = water; x.globalAlpha = 0.45; x.fillRect(326, py1, 18, 440 - py1); x.fillRect(326, outY, 18, py0 - outY); x.fillRect(326, outY, 94, 16); x.fillRect(250, sumpTop, 210, 446 - sumpTop); x.globalAlpha = 1;
+  x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(c0, py0); x.lineTo(c1, py0); x.lineTo(c1, py1); x.lineTo(c0, py1); x.stroke();
+  x.beginPath(); x.moveTo(326, py1); x.lineTo(326, 440); x.moveTo(344, py1); x.lineTo(344, 440); x.moveTo(326, py0); x.lineTo(326, outY); x.lineTo(420, outY); x.moveTo(344, py0); x.lineTo(344, outY + 16); x.lineTo(420, outY + 16); x.stroke();
+  x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(250, sumpTop - 8, 210, 50); x.fillStyle = steel; x.fillRect(pistL, py0 + 2, 14, py1 - py0 - 4);
+  x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.moveTo(rodL, (py0 + py1) / 2); x.lineTo(pistL, (py0 + py1) / 2); x.stroke(); x.lineWidth = 2.5; x.beginPath(); x.moveTo(pinX, pinY); x.lineTo(rodL, (py0 + py1) / 2); x.stroke(); x.fillStyle = acc; x.beginPath(); x.arc(pinX, pinY, 5, 0, 7); x.fill();
+  // valves: inlet flap at the bottom port lifts on the suction stroke; outlet flap at the top port lifts on the delivery stroke
+  x.strokeStyle = acc; x.lineWidth = 4; x.beginPath(); x.moveTo(327, py1); x.lineTo(327 + 16 * Math.cos(-inO * 1.1), py1 + 16 * Math.sin(-inO * 1.1)); x.stroke(); x.beginPath(); x.moveTo(327, py0); x.lineTo(327 + 16 * Math.cos(-outO * 1.1), py0 + 16 * Math.sin(-outO * 1.1)); x.stroke();
+  // moving water: up the suction pipe on suction, up the riser and out the spout on delivery; speed grows with flow
+  const sp = Math.min(3, 0.4 + m.Lmin / 12); x.fillStyle = "#fff";
+  for (let j = 0; j < simInP.length; j++) { if (simPlay) simInP[j] = (simInP[j] + dt * sp * inO * 0.8) % 1; x.beginPath(); x.arc(335 + Math.sin(j * 2.3) * 4, 438 - simInP[j] * (438 - py1), 2.5, 0, 7); x.fill(); }
+  const path = (py0 - outY) + 94; for (let j = 0; j < simUpP.length; j++) { if (simPlay) simUpP[j] = (simUpP[j] + dt * sp * outO * 0.5) % 1; const d = simUpP[j] * path, px = d < py0 - outY ? 335 + Math.sin(j * 1.7) * 4 : 335 + (d - (py0 - outY)), pyy = d < py0 - outY ? py0 - d : outY + 8; x.beginPath(); x.arc(px, pyy, 2.5, 0, 7); x.fill(); }
+  if (run && simPlay && Math.random() < dt * (2 + m.Lmin * 2) * (0.3 + outO)) simDrops.push([422, outY + 10, 30 + Math.random() * 20, 0]);
+  x.fillStyle = water; for (let j = simDrops.length - 1; j >= 0; j--) { const d = simDrops[j]; if (simPlay) { d[3] += 500 * dt; d[0] += d[2] * dt; d[1] += d[3] * dt; } if (d[1] > Math.min(446, outY + 120)) { simDrops.splice(j, 1); continue; } x.beginPath(); x.arc(d[0], d[1], 3, 0, 7); x.fill(); }
+  // tank at the outlet
+  const tT = outY + 40, tB = Math.min(446, outY + 120); x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); x.moveTo(430, tT); x.lineTo(430, tB); x.lineTo(530, tB); x.lineTo(530, tT); x.stroke(); x.fillStyle = water; x.globalAlpha = 0.35; x.fillRect(431, tB - 18, 98, 17); x.globalAlpha = 1;
+  // lift dimension, from the water surface to the outlet
+  x.strokeStyle = acc; x.fillStyle = acc; x.lineWidth = 1.5; x.beginPath(); x.moveTo(575, sumpTop); x.lineTo(575, outY + 8); x.moveTo(462, sumpTop); x.lineTo(581, sumpTop); x.moveTo(424, outY + 8); x.lineTo(581, outY + 8); x.stroke();
+  for (const yy of [sumpTop, outY + 8]) { x.beginPath(); x.moveTo(571, yy + 4); x.lineTo(579, yy - 4); x.stroke(); }
+  x.save(); x.translate(590, (sumpTop + outY + 8) / 2); x.rotate(-Math.PI / 2); x.textAlign = "center"; x.font = "700 14px Barlow, sans-serif"; x.fillText(`h = ${(+i.hIn).toFixed(1)} in (${(i.hIn * IN).toFixed(3)} m)`, 0, 0); x.restore();
+  // labels
+  x.font = "600 13px Barlow, sans-serif"; x.fillStyle = ink; x.textAlign = "left"; const lab = (t, tx, ty) => x.fillText(t, tx, ty);
+  lab("Savonius rotor", cx + Rp + 12, top + Hp / 2); lab("Crank", 60, cy); lab("Piston pump", c0, py1 + 14); lab("Outlet valve", 350, py0 - 10); lab("Water source", 352, 430); x.textAlign = "right"; lab("Inlet valve", 320, py1 + 18); x.textAlign = "left"; lab("Outlet", 430, outY - 8);
+  x.font = "700 15px Barlow, sans-serif"; x.textAlign = "right"; x.fillStyle = run ? probeVar("--good") : m.status === "torque" ? probeVar("--warn") : probeVar("--bad"); x.fillText(run ? `${m.Lmin.toFixed(2)} L/min` : m.status === "torque" ? "Torque-limited: stopped" : "Stalled", 630, 18); }
+function simLoop(t) { const dt = simLast ? Math.min(0.1, (t - simLast) / 1000) : 0; simLast = t; if (simOn) drawSim(simPlay ? dt : 0); requestAnimationFrame(simLoop); }
+requestAnimationFrame(simLoop);
+// tests: show in the page and in the console
+{ const t = simTests(), n = t.filter((r) => r.pass).length; $("simTestSum").textContent = `${n} of ${t.length} passing`; $("simTestList").innerHTML = t.map((r) => `<li><span class="${r.pass ? "p" : "f"}">${r.pass ? "✓ Pass" : "✗ Fail"}</span> ${esc(r.name)}<div class="note">${esc(r.detail)}</div></li>`).join(""); }
+try { if (localStorage.getItem("pb_mode") === "sim") setMode(true); } catch {}
+
 (async () => { try { const u = await window.claude?.use?.("user"); db = await window.claude?.use?.("db"); me = u && (await u.id()); if (!db || !me) return; const snap = await db.doc(`data/users/${me}/bench`).get();
   if (snap.exists) { const d = JSON.parse(snap.data().json); if (Array.isArray(d.options)) { S = d; sel = null; R && (R.fit = true); render(); } } } catch (e) { /* keep the example open */ } })();
 }
