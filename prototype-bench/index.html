@@ -73,6 +73,8 @@ dialog.zoomD{width:min(1200px,96vw);height:min(900px,92vh);max-width:none;max-he
 .zbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1.5px solid var(--line)}.zbar b{font:700 22px "Barlow Condensed",sans-serif}.zbar .row{margin-left:auto}.zbar button{min-width:44px}
 .zfig{position:relative;height:calc(100% - 58px);overflow:hidden;touch-action:none;cursor:grab;background:var(--panel)}.zfig canvas{position:absolute;inset:0;width:100%;height:100%}.zfig .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:3px 8px;border-radius:5px}
 @media(max-width:600px){.zbar{padding:6px 8px}.zfig{height:calc(100% - 100px)}}
+.tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}.tags span{position:absolute;transform:translate(-50%,-50%);min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--acc);color:#fff;font:700 14px/24px Barlow,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+#explode[aria-pressed=true]{background:var(--sel)}.steps{padding-left:22px;margin:0 0 12px}.steps li{margin-bottom:6px}
 .pfig{position:relative;width:100%;max-width:720px;aspect-ratio:600/420}.pfig canvas{position:absolute;inset:0;width:100%;height:100%}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;z-index:9}
 dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);color:var(--ink);max-width:min(560px,92vw)}
@@ -94,7 +96,7 @@ dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);co
 <div class="band main">
   <div>
     <div class="tabs" id="opts" aria-label="Options"></div>
-    <div class="stage" id="stage"><div class="ovr" id="ovr"></div><div class="tools"><button id="spin" hidden>▶ Play</button><button id="rec">Save video</button></div><div class="hint">Drag to turn · scroll or pinch to zoom · tap a part to edit it</div></div>
+    <div class="stage" id="stage"><div class="ovr" id="ovr"></div><div class="tags" id="tags" aria-hidden="true"></div><div class="tools"><button id="explode" aria-pressed="false">Explode</button><button id="spin" hidden>▶ Play</button><button id="rec">Save video</button></div><div class="hint">Drag to turn · scroll or pinch to zoom · tap a part to edit it</div></div>
   </div>
   <div class="card">
     <div class="g2" style="margin-bottom:10px"><div><label for="pname">Project</label><input id="pname"></div><div><label for="oname">This option</label><input id="oname"></div></div>
@@ -117,6 +119,19 @@ dialog{border:2px solid var(--ink);border-radius:10px;background:var(--panel);co
   <div class="zbar"><b id="zT"></b><span class="note" id="zPct"></span><div class="row"><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button><button id="zFit">Fit</button><button id="zClose" class="pri">Close</button></div></div>
   <div class="zfig" id="zFig"><canvas id="zCv"></canvas><div class="hint">Pinch or scroll to zoom · drag to move · double-tap to zoom in</div></div>
 </dialog>
+
+<div class="band">
+  <h2>How it goes together</h2>
+  <div class="cols">
+    <div class="scroll"><table><thead><tr><th>No.</th><th>Qty</th><th>Part</th><th>Material</th><th>Size</th></tr></thead><tbody id="asmT"></tbody></table></div>
+    <div>
+      <h3 style="margin-top:0">Assembly steps</h3><ol id="asmS" class="steps"></ol>
+      <details style="margin-bottom:12px"><summary>Edit the steps</summary><textarea id="asmE" aria-label="Assembly steps, one per line"></textarea><p class="note">One step per line. They're kept with this option and go on the parts diagram.</p></details>
+      <div class="row"><button id="explodeB">Explode the 3D model</button><button class="pri" id="asmPdf">Parts diagram PDF</button></div>
+      <p class="note">The numbers match the tags on the exploded model and on the PDF.</p>
+    </div>
+  </div>
+</div>
 
 <div class="band" id="windB" hidden>
   <h2>Wind check</h2>
@@ -271,7 +286,7 @@ const TEMPLATES = {
     b.push(Y(C("Tail tube", "pvc114", 3, 0, ay, back + 1.5, 90)), Y(F("Tail cap", "cap114", 0, ay, back + 0.5, 90)), Y(C("Tail boom", "pvc12", 12, 0, ay, back + 0.5 - 6, 90)), Y(P("Tail vane", "coro", 0.16, 6, 7, 0, ay + 1.5, back + 0.5 - 12 + 3.5)));
     b.push(F("Swivel (lets the head turn without twisting the rod)", "swivel", 0, ay - 3.5, 0), C("Push rod (down the middle of the tower)", "rod14", ay - 0.6 + 1.5, 0, (ay - 0.6 - 1.5) / 2, 0));
     b.push(P("Pump (under the thwart)", "pump", 2, 3, 2, 0, -3, 0), C("Suction hose (to the bilge)", "hose12", 10, 0.6, -9.5, 0), C("Discharge hose (over the side)", "hose12", 23, 12.5, -2.5, 0, 0, 90));
-    return { name: "Dinghy bilge pump windmill", options: [{ name: "A: fixed, faces the bow", parts: p }, { name: "B: turns to the wind", parts: b }], wind: { mode: "pump", tsr: 1.5, eff: 10, lift: 24, vol: 10 }, notes: "How it works: wind turns 6 blades on a ¼″ shaft running in two bearings through the 1″ tee. A crank disc on the back of the shaft moves the push rod up and down once per turn, working the pump. Suction hose goes to the lowest point of the bilge, discharge hose over the side.\nFacing the wind: option A is fixed facing the bow, for a dinghy on a mooring or painter, which swings bow to the wind. Option B turns by itself: the head sits on a 1¼″ sleeve that spins on a 1″ pin, and the tail vane swings it to face the wind. Its crank is bent into the shaft right above the tower, so the push rod runs down the middle of the tower and the head can turn all the way round; a swivel in the rod stops it twisting.\nGusts: the rotor just speeds up and slows down; the pump moves more or less water. In a storm, tie the blades to the tower.\nBlades: 6 cut from 3″ PVC pipe; wide tips and a low tip-speed ratio give the torque a pump needs to start.\nCrank: drill the crank pin ½″ off centre for a 1″ stroke; match it to the pump's stroke.\nMounting: the clamp block sits on the thwart, held by 2 C-clamps; the tower goes 1″ into a hole in the block.\nUse stainless or galvanized hardware; it lives in salt air." }; } },
+    return { name: "Dinghy bilge pump windmill", options: [{ name: "A: fixed, faces the bow", parts: p, steps: ["Cut the PVC pipe, rod and hose to the lengths in the cut list, and cut the 6 blades from 3″ pipe (see Making the blades).", "Drill a 1 5/16″ hole 1″ deep in the thwart clamp block and glue the tower into it, standing straight.", "Glue the head tee onto the top of the tower with its run pointing front to back (bow to stern).", "Press a flange bearing into each end of the tee and slide the ¼″ shaft through both.", "Fix the crank disc on the back end of the shaft and fit the crank pin ½″ off centre.", "Bolt the 6 blades to the hub, 2 bolts each, cupped side facing forward. Fix the hub on the front of the shaft.", "Screw the pump to the block behind the tower. Join the push rod from the crank pin down to the pump handle.", "Push the suction hose onto the pump and down to the lowest point of the bilge; run the discharge hose over the side.", "Clamp the block to the thwart with the 2 C-clamps, blades toward the bow.", "Turn the blades by hand: they should clear the bearing and the pump should make a full stroke each turn."] }, { name: "B: turns to the wind", parts: b, steps: ["Cut the PVC pipe, rod and hose to the lengths in the cut list, and cut the 6 blades from 3″ pipe (see Making the blades).", "Bend the crank into the ¼″ shaft: two pairs of right-angle bends in the middle making a ½″ offset (a 1″ stroke).", "Drill a 1 5/16″ hole through the thwart clamp block. Push the lower tower through and glue it, leaving 1½″ below for the pump.", "Glue the coupling onto the top of the lower tower, then glue the upper tower (the yaw pin) into the coupling.", "Press a flange bearing into each end of the head tee's run and thread the bent shaft through, with the crank sitting right over the branch.", "Glue the yaw sleeve into the tee's branch. Do not glue it to the pin: it must turn.", "Drop the push rod down through the sleeve and tower with the swivel near the top; hook its top loop over the crank.", "Slide the sleeve over the pin so the head rests on the coupling, and check it turns freely all the way round.", "Glue the tail tube into the back of the tee, fit the tail cap, push the tail boom through the cap and fix the vane to the boom.", "Bolt the 6 blades to the hub, 2 bolts each, cupped side facing forward. Fix the hub on the front of the shaft.", "Fit the pump under the thwart on the bottom of the tower and join the push rod to it. Run the suction hose to the bilge and the discharge hose over the side.", "Clamp the block to the thwart with the 2 C-clamps. Turn the head and the blades by hand to check nothing binds."] }], wind: { mode: "pump", tsr: 1.5, eff: 10, lift: 24, vol: 10 }, notes: "How it works: wind turns 6 blades on a ¼″ shaft running in two bearings through the 1″ tee. A crank disc on the back of the shaft moves the push rod up and down once per turn, working the pump. Suction hose goes to the lowest point of the bilge, discharge hose over the side.\nFacing the wind: option A is fixed facing the bow, for a dinghy on a mooring or painter, which swings bow to the wind. Option B turns by itself: the head sits on a 1¼″ sleeve that spins on a 1″ pin, and the tail vane swings it to face the wind. Its crank is bent into the shaft right above the tower, so the push rod runs down the middle of the tower and the head can turn all the way round; a swivel in the rod stops it twisting.\nGusts: the rotor just speeds up and slows down; the pump moves more or less water. In a storm, tie the blades to the tower.\nBlades: 6 cut from 3″ PVC pipe; wide tips and a low tip-speed ratio give the torque a pump needs to start.\nCrank: drill the crank pin ½″ off centre for a 1″ stroke; match it to the pump's stroke.\nMounting: the clamp block sits on the thwart, held by 2 C-clamps; the tower goes 1″ into a hole in the block.\nUse stainless or galvanized hardware; it lives in salt air." }; } },
   windmill: { label: "PVC windmill, 3′ rotor (makes power)", make: () => {
     const M = (id) => MATS.find((m) => m.id === id), R = (o, rx = 0, rz = 0) => Object.assign(o, { rx, rz });
     const C = (name, id, len, x, y, z, rx = 0) => R(P(name, id, M(id).t, len, M(id).t, x, y, z, 0, "cyl"), rx);
@@ -331,13 +346,13 @@ function init3d() {
   sc.add(new THREE.HemisphereLight(0xffffff, 0x8a7f70, 0.75)); const sun = new THREE.DirectionalLight(0xffffff, 0.7); sun.position.set(80, 140, 100); sc.add(sun);
   const grid = new THREE.GridHelper(240, 20, 0xb9ad9a, 0xd3c9b8); sc.add(grid);
   const grp = new THREE.Group(); sc.add(grp); const water = new THREE.Group(); sc.add(water);
-  R = { r, sc, cam, ctl, grp, grid, water, fit: true, drops: [], dropAcc: 0, dropRate: 20, dropGeo: new THREE.SphereGeometry(0.3, 10, 8), dropMat: new THREE.MeshStandardMaterial({ color: 0x3d8fd1, roughness: 0.2 }), windT: 0, yawA: 0, gust: 1, arrow: new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 12, 0xd4570f, 4, 2.6) }; sc.add(R.arrow); R.arrow.visible = false;
+  R = { r, sc, cam, ctl, grp, grid, water, fit: true, ex: 0, exT: 0, drops: [], dropAcc: 0, dropRate: 20, dropGeo: new THREE.SphereGeometry(0.3, 10, 8), dropMat: new THREE.MeshStandardMaterial({ color: 0x3d8fd1, roughness: 0.2 }), windT: 0, yawA: 0, gust: 1, arrow: new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(), 12, 0xd4570f, 4, 2.6) }; sc.add(R.arrow); R.arrow.visible = false;
   const size = () => { const w = st.clientWidth, h = st.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; new ResizeObserver(size).observe(st); size();
   let last = performance.now(); const loop = (t) => { const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t; if (R.spin && R.rg) { R.windT += dt; const T = R.windT, wd = (Math.sin(T * 0.33) * 50 + Math.sin(T * 0.83 + 1) * 22) * D2R; R.gust = 0.75 + 0.25 * Math.sin(T * 1.3) + 0.15 * Math.sin(T * 2.9);
       if (R.yg) { R.yawA += (wd - R.yawA) * Math.min(1, dt * 1.6); R.yg.rotation.y = R.yawA; } if (R.arrow.visible) { const s = Math.sin(wd), c = Math.cos(wd), a = R.arrowAt, L = 8 + 8 * R.gust; R.arrow.position.set(a[0] + s * (R.arrowR + L), a[1], a[2] + c * (R.arrowR + L)); R.arrow.setDirection(new THREE.Vector3(-s, 0, -c)); R.arrow.setLength(L, 4, 2.6); }
-      R.spinA = (R.spinA || 0) - dt * R.spinRate * R.gust; R.rg.rotation.z = R.spinA; if (R.rodG) R.rodG.position.y = R.rodY0 + R.pinR * Math.cos(R.spinA);
+      R.spinA = (R.spinA || 0) - dt * R.spinRate * R.gust; R.rg.rotation.z = R.spinA; if (R.rodG) R.rodG.position.y = R.rodG.userData.base.y + R.rodG.userData.ev.y * (R.ex || 0) + R.pinR * Math.cos(R.spinA);
       if (R.spout) { R.dropAcc += dt * R.dropRate * R.gust; while (R.dropAcc >= 1) { R.dropAcc--; const m = new THREE.Mesh(R.dropGeo, R.dropMat), e = R.spout.end, d = R.spout.dir; m.position.set(e[0] + (Math.random() - 0.5) * 0.3, e[1] + (Math.random() - 0.5) * 0.3, e[2] + (Math.random() - 0.5) * 0.3); m.userData.v = [d[0] * 14 + (Math.random() - 0.5) * 2, d[1] * 14 + Math.random() * 2, d[2] * 14 + (Math.random() - 0.5) * 2]; R.water.add(m); R.drops.push(m); } } }
-    for (let i = R.drops.length - 1; i >= 0; i--) { const m = R.drops[i], v = m.userData.v; v[1] -= 160 * dt; m.position.x += v[0] * dt; m.position.y += v[1] * dt; m.position.z += v[2] * dt; if (m.position.y < R.floor) { R.water.remove(m); R.drops.splice(i, 1); } } ctl.update(); r.render(sc, cam); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    for (let i = R.drops.length - 1; i >= 0; i--) { const m = R.drops[i], v = m.userData.v; v[1] -= 160 * dt; m.position.x += v[0] * dt; m.position.y += v[1] * dt; m.position.z += v[2] * dt; if (m.position.y < R.floor) { R.water.remove(m); R.drops.splice(i, 1); } } if (Math.abs((R.exT || 0) - (R.ex || 0)) > 0.001) { R.ex = (R.ex || 0) + ((R.exT || 0) - (R.ex || 0)) * Math.min(1, dt * 3.5); applyEx(); } ctl.update(); r.render(sc, cam); placeTags(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   let down = null; r.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
   r.domElement.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const rc = new THREE.Raycaster(), b = r.domElement.getBoundingClientRect();
     rc.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1), cam); const hit = rc.intersectObjects(grp.children, true).find((h) => h.object.isMesh && h.object.userData.id); sel = hit ? hit.object.userData.id : null; render(); });
@@ -358,10 +373,19 @@ function animParts(rt, G3) { const ps = opt().parts; R.rodG = null; R.spout = nu
   if (pr && G3[pr.id]) { R.rodG = G3[pr.id]; R.rodY0 = pr.y; R.pinR = pin ? Math.hypot(pin.x - rt.c[0], pin.y - rt.c[1]) : 0.5; }
   const dp = ps.find((p) => /discharge/i.test(p.name)); if (dp && (S.wind || {}).mode === "pump") { const f = xf(dp), a = f([0, dp.h / 2, 0]), b = f([0, -dp.h / 2, 0]), da = Math.hypot(a[0] - rt.c[0], a[2] - rt.c[2]), db = Math.hypot(b[0] - rt.c[0], b[2] - rt.c[2]), [e, o] = da > db ? [a, b] : [b, a], L = Math.hypot(e[0] - o[0], e[1] - o[1], e[2] - o[2]) || 1;
     R.spout = { end: e, dir: [(e[0] - o[0]) / L, (e[1] - o[1]) / L, (e[2] - o[2]) / L] }; } }
+function applyEx() { for (const g of R.exG || []) if (g.userData.base) g.position.copy(g.userData.base).addScaledVector(g.userData.ev, R.ex || 0); }
+// numbered parts: one number per kind of part (cut list row), in building order, bottom up
+function asmRows() { const list = cutList(), ps = opt().parts, bot = (id) => { const p = ps.find((q) => q.id === id); return p ? bounds([p])[1] : 0; };
+  return list.map((r) => ({ ...r, bot: Math.min(...r.ids.map(bot)) })).sort((a, b) => a.bot - b.bot || a.m.name.localeCompare(b.m.name)).map((r, i) => ({ ...r, n: i + 1, name: [...r.names][0] })); }
+function buildTags() { const box = $("tags"); box.innerHTML = ""; R.tags = asmRows().map((r) => { const el = document.createElement("span"); el.textContent = r.n; box.appendChild(el); return { el, g: R.G3[r.ids[0]] }; }); placeTags(); }
+const tv = () => (window.THREE ? new THREE.Vector3() : null);
+function placeTags() { const on = (R.ex || 0) > 0.35, st = $("stage"), W = st.clientWidth, H = st.clientHeight, v = tv(); $("tags").hidden = !on; if (!on || !v) return;
+  for (const t of R.tags || []) { if (!t.g) continue; t.g.getWorldPosition(v); v.project(R.cam); t.el.style.left = ((v.x + 1) / 2 * W) + "px"; t.el.style.top = ((1 - v.y) / 2 * H) + "px"; t.el.style.display = v.z < 1 ? "" : "none"; } }
 function build3d() {
   if (!R) return; const { grp } = R; grp.traverse((o) => o.geometry && o.geometry.dispose()); grp.clear();
   const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
   R.sc.background = new THREE.Color(dark ? 0x121516 : 0xe9e1d2);
+  const EB = opt().parts.length ? bounds(opt().parts) : [0, 0, 0, 0, 0, 0], EC = [(EB[0] + EB[3]) / 2, (EB[1] + EB[4]) / 2, (EB[2] + EB[5]) / 2];
   const rt = rotorInfo(), G3 = {}, ps0 = opt().parts, pinP = ps0.some((p) => p.yaw) && (ps0.find((p) => !p.yaw && /yaw pin/i.test(p.name)) || ps0.find((p) => !p.yaw && /tower/i.test(p.name)) || { x: 0, z: 0 });
   const piv = pinP ? [pinP.x, 0, pinP.z] : [0, 0, 0]; R.yg = null; if (pinP) { R.yg = new THREE.Group(); R.yg.position.set(...piv); R.yg.rotation.y = R.yawA || 0; grp.add(R.yg); }
   const rotYaw = rt && R.yg && rt.bl[0].yaw; R.rg = null; if (rt) { R.rg = new THREE.Group(); R.rg.position.set(rt.c[0] - (rotYaw ? piv[0] : 0), rt.c[1], rt.c[2] - (rotYaw ? piv[2] : 0)); R.rg.rotation.z = R.spinA || 0; (rotYaw ? R.yg : grp).add(R.rg); }
@@ -374,8 +398,10 @@ function build3d() {
     for (const [geo, pos, rot] of geoms(p)) { const mesh = new THREE.Mesh(geo, mt); if (pos) mesh.position.set(...pos); if (rot) mesh.rotation.set(...rot); mesh.userData.id = p.id; g.add(mesh);
       const ed = new THREE.LineSegments(new THREE.EdgesGeometry(geo, !p.shape || p.shape === "box" ? 1 : 20), lm); ed.position.copy(mesh.position); ed.rotation.copy(mesh.rotation); g.add(ed); }
     (inR ? R.rg : inY ? R.yg : grp).add(g); G3[p.id] = g;
+    g.userData.base = g.position.clone(); g.userData.ev = inR ? new THREE.Vector3((p.x - rt.c[0]) * 0.8, (p.y - rt.c[1]) * 0.8, (p.z - rt.c[2]) * 3) : new THREE.Vector3((p.x - EC[0]) * 1.4, (p.y - EC[1]) * 1.3, (p.z - EC[2]) * 2.6);
   }
-  animParts(rt, G3);
+  R.G3 = G3; R.exG = Object.values(G3); if (R.rg) { R.rg.userData.base = R.rg.position.clone(); R.rg.userData.ev = new THREE.Vector3((rt.c[0] - EC[0]) * 1.4, (rt.c[1] - EC[1]) * 1.3, (rt.c[2] - EC[2]) * 2.6 + rt.rad * 1.1); R.exG.push(R.rg); }
+  animParts(rt, G3); applyEx(); buildTags();
   if (R.fit && opt().parts.length) { const b = bounds(opt().parts), c = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], s = Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]);
     R.ctl.target.set(c[0], c[1], c[2]); R.cam.position.set(c[0] + s * 1.3, c[1] + s * 0.95, c[2] + s * 1.6); R.fit = false; }
 }
@@ -425,7 +451,7 @@ function cutList() {
     else if (m.kind === "pipe") r0 = { key: `${m.id}|${p.h.toFixed(3)}`, txt: `${fmtFt(p.h)} long`, len: p.h };
     else if (m.shape) r0 = { key: m.id, txt: "—", len: 0 };
     else { const d = [p.w, p.h, p.d].sort((a, b) => a - b); r0 = { key: `${m.id}|${d.map((v) => v.toFixed(3)).join("x")}`, dims: d, txt: d.map((v, i) => (i === 2 ? fmtFt(v) : fmt(v))).join(" × "), len: d[2] }; }
-    const r = rows.get(r0.key) || { m, ...r0, names: new Set(), qty: 0 }; r.qty++; r.names.add(p.name); rows.set(r0.key, r); }
+    const r = rows.get(r0.key) || { m, ...r0, names: new Set(), qty: 0, ids: [] }; r.qty++; r.names.add(p.name); r.ids.push(p.id); rows.set(r0.key, r); }
   return [...rows.values()].sort((a, b) => a.m.name.localeCompare(b.m.name) || b.len - a.len);
 }
 function buying(list) {
@@ -457,7 +483,7 @@ function render() {
   $("cut").innerHTML = list.map((r) => `<tr><td class="n">${r.qty}</td><td>${esc([...r.names].join(", "))}</td><td>${esc(r.m.name)}</td><td class="n">${esc(r.txt)}</td></tr>`).join("");
   $("buy").innerHTML = buy.map((r) => `<tr><td>${esc(r.qty)}${r.warn ? `<div class="warn">${esc(r.warn)}</div>` : ""}</td><td>${esc(r.m.name)}</td><td class="n">$<input data-price="${esc(r.m.id)}" value="${price(r.m).toFixed(2)}" inputmode="decimal" aria-label="Price for ${esc(r.m.name)}">${esc(r.unit)}</td><td class="n">${money(r.cost)}</td></tr>`).join("");
   $("tot").textContent = money(tot);
-  renderWind(list); if ($("zoomD").open) drawZoom(); build3d(); for (const [id, k] of [["vF", "F"], ["vS", "S"], ["vT", "T"]]) drawView($(id), k);
+  renderWind(list); renderAsm(); if ($("zoomD").open) drawZoom(); build3d(); for (const [id, k] of [["vF", "F"], ["vS", "S"], ["vT", "T"]]) drawView($(id), k);
 }
 const matOpts = (cur) => { const g = new Map(); for (const m of mats()) { const k = groupOf(m); if (!g.has(k)) g.set(k, []); g.get(k).push(m); }
   return [...g].map(([k, ms]) => `<optgroup label="${esc(k)}">${ms.map((m) => `<option value="${esc(m.id)}"${m.id === cur ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup>`).join(""); };
@@ -627,11 +653,59 @@ $("pdf").onclick = async () => {
   if (S.notes) { y += 52; x.font = '400 18px Barlow, sans-serif'; x.fillStyle = "#66696a"; for (const ln of S.notes.split("\n").slice(0, 6)) { x.fillText(ln.slice(0, 110), M, y); y += 24; } }
   const jpg = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.92)); offer(slug(S.name) + "_cut_sheet.pdf", pdfOf(new Uint8Array(await jpg.arrayBuffer()), W, H));
 };
+function pdfPages(pgs) { const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const put = (s) => { const b = typeof s === "string" ? enc.encode(s) : s; parts.push(b); len += b.length; }, obj = (i, f) => { offs[i] = len; put(`${i} 0 obj\n`); f(); put("\nendobj\n"); };
+  const n = pgs.length, cs = "q 612 0 0 792 0 0 cm /Im0 Do Q"; put("%PDF-1.4\n"); obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>")); obj(2, () => put(`<< /Type /Pages /Kids [${pgs.map((_, i) => `${3 + 3 * i} 0 R`).join(" ")}] /Count ${n} >>`));
+  pgs.forEach(([jpg, px, py], i) => { const b = 3 + 3 * i; obj(b, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${b + 2} 0 R >> >> /Contents ${b + 1} 0 R >>`)); obj(b + 1, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(b + 2, () => { put(`<< /Type /XObject /Subtype /Image /Width ${px} /Height ${py} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put("\nendstream"); }); });
+  const sz = 3 + 3 * n, xr = len; put(`xref\n0 ${sz}\n0000000000 65535 f \n${offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${sz} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`); return new Blob(parts, { type: "application/pdf" }); }
 function pdfOf(jpg, px, py) { const enc = new TextEncoder(), parts = [], offs = []; let len = 0; const put = (s) => { const b = typeof s === "string" ? enc.encode(s) : s; parts.push(b); len += b.length; }, obj = (i, f) => { offs[i] = len; put(`${i} 0 obj\n`); f(); put("\nendobj\n"); };
   const cs = "q 612 0 0 792 0 0 cm /Im0 Do Q"; put("%PDF-1.4\n");
   obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>")); obj(2, () => put("<< /Type /Pages /Kids [3 0 R] /Count 1 >>")); obj(3, () => put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>"));
   obj(4, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`)); obj(5, () => { put(`<< /Type /XObject /Subtype /Image /Width ${px} /Height ${py} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put("\nendstream"); });
   const xr = len; put(`xref\n0 6\n0000000000 65535 f \n${offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`); return new Blob(parts, { type: "application/pdf" }); }
+// ---------- how it goes together
+const defaultSteps = (rows) => rows.map((r, i) => (i === 0 ? `Start with ${r.n}, the ${r.name.toLowerCase()}.` : `Fit ${r.qty > 1 ? r.qty + " × " : ""}${r.n}, ${r.name.toLowerCase()}.`));
+const asmSteps = (rows) => (opt().steps && opt().steps.length ? opt().steps : defaultSteps(rows));
+function renderAsm() { const rows = asmRows();
+  $("asmT").innerHTML = rows.map((r) => `<tr><td class="n"><b>${r.n}</b></td><td class="n">${r.qty}</td><td>${esc([...r.names].join(", "))}</td><td>${esc(r.m.name)}</td><td class="n">${esc(r.txt)}</td></tr>`).join("");
+  $("asmS").innerHTML = asmSteps(rows).map((t) => `<li>${esc(t)}</li>`).join(""); if (document.activeElement !== $("asmE")) $("asmE").value = (opt().steps || []).join("\n"); }
+$("asmE").addEventListener("change", (e) => change(() => { opt().steps = e.target.value.split("\n").map((t) => t.trim()).filter(Boolean); }));
+function refit(ex) { const was = R.ex; R.ex = ex; applyEx(); const bx = new THREE.Box3().setFromObject(R.grp), c = bx.getCenter(new THREE.Vector3()), sz = bx.getSize(new THREE.Vector3()); R.ex = was; applyEx();
+  const dir = R.cam.position.clone().sub(R.ctl.target).normalize(), d = Math.max(sz.x, sz.y, sz.z) * 2.1; R.ctl.target.copy(c); R.cam.position.copy(c).addScaledVector(dir, d); }
+const setEx = (on) => { if (!R) return toast("The 3D view hasn't loaded yet"); R.exT = on ? 1 : 0; refit(R.exT); $("explode").setAttribute("aria-pressed", on); $("explode").textContent = on ? "Put together" : "Explode"; $("explodeB").textContent = on ? "Put the 3D model together" : "Explode the 3D model"; };
+$("explode").onclick = () => setEx(!(R && R.exT)); $("explodeB").onclick = () => { setEx(!(R && R.exT)); $("stage").scrollIntoView({ behavior: "smooth", block: "center" }); };
+const wrapText = (x, t, w) => { const out = []; let ln = ""; for (const wd of String(t).split(/\s+/)) { const tr = ln ? ln + " " + wd : wd; if (x.measureText(tr).width > w && ln) { out.push(ln); ln = wd; } else ln = tr; } if (ln) out.push(ln); return out; };
+$("asmPdf").onclick = async () => { if (!R) return toast("The 3D view hasn't loaded yet"); const rows = asmRows(); if (!rows.length) return toast("Add some parts first");
+  // render the exploded model square and white, with no grid, then put everything back
+  const r = R.r, cam = R.cam, N = 1400, keep = { size: r.getSize(new THREE.Vector2()), pr: r.getPixelRatio(), asp: cam.aspect, pos: cam.position.clone(), bg: R.sc.background, grid: R.grid.visible, arrow: R.arrow.visible, water: R.water.visible, ex: R.ex, exT: R.exT, spinA: R.rg && R.rg.rotation.z };
+  R.ex = R.exT = 1; applyEx(); if (R.rg) R.rg.rotation.z = 0; if (R.rodG) R.rodG.position.y = R.rodG.userData.base.y + R.rodG.userData.ev.y;
+  r.setPixelRatio(1); r.setSize(N, N, false); cam.aspect = 1; R.sc.background = new THREE.Color(0xffffff); R.grid.visible = R.arrow.visible = R.water.visible = false;
+  const bx = new THREE.Box3().setFromObject(R.grp), c = bx.getCenter(new THREE.Vector3()), sz = bx.getSize(new THREE.Vector3()), dist = Math.max(sz.x, sz.y, sz.z) * 1.9;
+  cam.position.copy(c).add(new THREE.Vector3(1.05, 0.7, 1.45).normalize().multiplyScalar(dist)); cam.lookAt(c); cam.updateProjectionMatrix(); r.render(R.sc, cam);
+  const shot = document.createElement("canvas"); shot.width = shot.height = N; shot.getContext("2d").drawImage(r.domElement, 0, 0);
+  const v = new THREE.Vector3(), tagAt = rows.map((row) => { const g = R.G3[row.ids[0]]; if (!g) return null; g.getWorldPosition(v); v.project(cam); return [(v.x + 1) / 2 * N, (1 - v.y) / 2 * N]; });
+  r.setPixelRatio(keep.pr); r.setSize(keep.size.x, keep.size.y, false); cam.aspect = keep.asp; cam.position.copy(keep.pos); cam.lookAt(R.ctl.target); cam.updateProjectionMatrix(); R.sc.background = keep.bg; R.grid.visible = keep.grid; R.arrow.visible = keep.arrow; R.water.visible = keep.water; R.ex = keep.ex; R.exT = keep.exT; applyEx(); if (R.rg) R.rg.rotation.z = keep.spinA;
+  const D = 150, W = 8.5 * D, H = 11 * D, M = 0.6 * D, CW = W - 2 * M, ink = "#22292d", acc = "#d4570f", mut = "#66696a", page = () => { const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.textBaseline = "top"; return [cv, x]; };
+  const head = (x, sub) => { x.fillStyle = ink; x.font = '700 44px "Barlow Condensed", sans-serif'; x.fillText(S.name, M, M); x.font = '500 20px Barlow, sans-serif'; x.fillStyle = mut; x.fillText(`${opt().name} · ${sub} · ${new Date().toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" })}`, M, M + 52); };
+  // page 1: exploded drawing with numbered tags, and a key
+  const [c1, x1] = page(); head(x1, "parts diagram"); const top = M + 96, keyLines = Math.ceil(rows.length / 2), keyH = keyLines * 30 + 20, side = Math.min(CW, H - M - top - keyH - 20), ix = M + (CW - side) / 2, k = side / N;
+  x1.drawImage(shot, ix, top, side, side); x1.strokeStyle = "#cfc5b4"; x1.lineWidth = 2; x1.strokeRect(ix, top, side, side);
+  const placed = []; x1.font = '700 22px Barlow, sans-serif'; x1.textAlign = "center"; x1.textBaseline = "middle";
+  rows.forEach((row, i) => { const t = tagAt[i]; if (!t) return; const px = ix + t[0] * k, py = top + t[1] * k, cx0 = ix + side / 2, cy0 = top + side / 2, dx = px - cx0, dy = py - cy0, L = Math.hypot(dx, dy) || 1; let bx2 = px + dx / L * 46, by2 = py + dy / L * 46;
+    for (let tries = 0; tries < 12 && placed.some((q) => Math.hypot(q[0] - bx2, q[1] - by2) < 36); tries++) { bx2 += dx / L * 18 - dy / L * 14; by2 += dy / L * 18 + dx / L * 14; }
+    bx2 = Math.max(ix + 18, Math.min(ix + side - 18, bx2)); by2 = Math.max(top + 18, Math.min(top + side - 18, by2)); placed.push([bx2, by2]);
+    x1.strokeStyle = acc; x1.lineWidth = 2; x1.beginPath(); x1.moveTo(px, py); x1.lineTo(bx2, by2); x1.stroke(); x1.fillStyle = acc; x1.beginPath(); x1.arc(px, py, 4, 0, 7); x1.fill(); x1.beginPath(); x1.arc(bx2, by2, 16, 0, 7); x1.fill(); x1.fillStyle = "#fff"; x1.fillText(String(row.n), bx2, by2 + 1); });
+  x1.textAlign = "left"; x1.textBaseline = "top"; let ky = top + side + 24; rows.forEach((row, i) => { const col = i < keyLines ? 0 : 1, yy = ky + (i % keyLines) * 30, xx = M + col * (CW / 2);
+    x1.fillStyle = acc; x1.font = '700 19px Barlow, sans-serif'; x1.fillText(String(row.n), xx, yy); x1.fillStyle = ink; x1.font = '400 19px Barlow, sans-serif'; x1.fillText(`${row.name.replace(/\s*\(.*\)\s*$/, "")}${row.qty > 1 ? " ×" + row.qty : ""}`.slice(0, 44), xx + 36, yy); });
+  // page 2: parts list and assembly steps
+  const [c2, x2] = page(); head(x2, "parts list and assembly"); let y = M + 100; x2.fillStyle = ink; x2.font = '700 30px "Barlow Condensed", sans-serif'; x2.fillText("Parts list", M, y); y += 42;
+  const cols = [M, M + 60, M + 120, M + 560, M + CW], cell = (t, i, b) => { x2.font = `${b ? 600 : 400} 18px Barlow, sans-serif`; x2.fillStyle = b ? mut : ink; if (i === 4) { x2.textAlign = "right"; x2.fillText(t, cols[4], y); x2.textAlign = "left"; } else x2.fillText(t, cols[i], y); };
+  ["No.", "Qty", "Part", "Material", "Size"].forEach((t, i) => cell(t, i, true)); y += 28; x2.fillStyle = ink; x2.fillRect(M, y - 4, CW, 2);
+  for (const row of rows) { cell(String(row.n), 0); cell(String(row.qty), 1); cell([...row.names].join(", ").slice(0, 44), 2); cell(row.m.name.slice(0, 30), 3); cell(row.txt, 4); y += 27; }
+  y += 26; x2.fillStyle = ink; x2.font = '700 30px "Barlow Condensed", sans-serif'; x2.fillText("Assembly steps", M, y); y += 44; x2.font = '400 19px Barlow, sans-serif';
+  asmSteps(rows).forEach((t, i) => { if (y > H - M - 30) return; x2.fillStyle = acc; x2.font = '700 19px Barlow, sans-serif'; x2.fillText(i + 1 + ".", M, y); x2.fillStyle = ink; x2.font = '400 19px Barlow, sans-serif'; for (const ln of wrapText(x2, t, CW - 40)) { if (y > H - M - 30) break; x2.fillText(ln, M + 40, y); y += 26; } y += 6; });
+  const jp = async (cv) => new Uint8Array(await (await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92))).arrayBuffer());
+  offer(slug(S.name) + "_parts_diagram.pdf", pdfPages([[await jp(c1), W, H], [await jp(c2), W, H]])); };
 // ---------- zoomed drawing: pinch, wheel or buttons zoom about a point; drag pans
 let Z = { kind: "F", z: 1, px: 0, py: 0 }; const zPtr = new Map(); let zPinch = null, zTap = 0;
 function drawZoom() { const f = $("zFig"), cv = $("zCv"), W = f.clientWidth, H = f.clientHeight; if (!W || !H) return; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
