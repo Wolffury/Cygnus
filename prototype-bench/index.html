@@ -294,11 +294,18 @@ MATS.push({ id: "fl112", name: "1½″ PVC floor flange", kind: "each", shape: "
   { id: "check1", name: "1″ PVC check valve", kind: "each", shape: "cyl", t: 2.2, l: 4.5, price: 14, color: "#f4f3ee", group: "PVC fittings" },
   { id: "cup", name: "Piston with leather or rubber cup seal", kind: "each", shape: "cyl", t: 2, l: 1.5, price: 10, color: "#6b4a2f", group: "Wind, pumps and motion" },
   { id: "flyw", name: "Flywheel: 12″ cast pulley or steel disc", kind: "each", shape: "cyl", t: 12, l: 1.5, price: 25, color: "#4a4d52", group: "Wind, pumps and motion" },
-  { id: "shaft12", name: "½″ steel shaft", kind: "pipe", t: 0.5, price: 2.5, stock: [36], color: "#8f979e", group: "Metal" },
+  { id: "shaft12", name: "½″ plain steel rod (hardware aisle)", kind: "pipe", t: 0.5, price: 2.5, stock: [36], color: "#8f979e", group: "Metal" },
   { id: "flbr12", name: "Flange bearing, ½″ bore, sealed", kind: "each", shape: "cyl", t: 2.2, l: 0.5, price: 9, color: "#55595f", group: "Wind, pumps and motion" },
   { id: "check34", name: "¾″ check valve, slip × ½″ hose barb", kind: "each", shape: "cyl", t: 1.3, l: 3.5, price: 12, color: "#f4f3ee", group: "PVC fittings" },
   { id: "check12v", name: "½″ check valve, slip × ½″ hose barb", kind: "each", shape: "cyl", t: 1.1, l: 3, price: 10, color: "#f4f3ee", group: "PVC fittings" },
   { id: "flbr12s", name: "Flange bearing, ½″ bore, shielded (low drag)", kind: "each", shape: "cyl", t: 2.2, l: 0.5, price: 9, color: "#8f979e", group: "Wind, pumps and motion" },
+  { id: "oak1x4", name: "Oak 1x4 (hardwood)", kind: "board", t: 0.75, w: 3.5, price: 3.5, color: "#b98d5a" },
+  { id: "valveh12", name: "Homemade flap valve, ½″: PVC coupling, drilled PVC disc, rubber faucet washer, #6 screw, ½″ hose-barb adapter", kind: "each", shape: "cyl", t: 1.141, l: 2.75, price: 4, color: "#f4f3ee", group: "PVC fittings" },
+  { id: "valveh34", name: "Homemade flap valve, ¾″: PVC coupling, drilled PVC disc, rubber faucet washer, #6 screw, ½″ hose-barb adapter", kind: "each", shape: "cyl", t: 1.376, l: 3, price: 5, color: "#f4f3ee", group: "PVC fittings" },
+  { id: "pistonh", name: "Homemade piston: ¼″ bolt, 2 fender washers, 2 rubber faucet washers", kind: "each", shape: "cyl", t: 0.8, l: 0.75, price: 3, color: "#3b3b3b", group: "Wind, pumps and motion" },
+  { id: "flywc", name: "Flywheel: 3″ PVC cap filled with mortar, cast round the shaft", kind: "each", shape: "cyl", t: 4.12, l: 2.2, price: 5, color: "#9a9890", group: "Wind, pumps and motion" },
+  { id: "pivot", name: "Bottom pivot: fender washer screwed to the board, greased", kind: "each", shape: "cyl", t: 1.25, l: 0.1, price: 0.5, color: "#8f979e", group: "Wind, pumps and motion" },
+  { id: "boltw", name: "¼″ × 4″ carriage bolt, washer and wing nut", kind: "each", shape: "cyl", t: 0.25, l: 4, price: 1, color: "#8f979e", group: "Metal" },
   { id: "flyw4", name: "Flywheel: 4″ steel disc or stack of fender washers", kind: "each", shape: "cyl", t: 4, l: 0.75, price: 6, color: "#4a4d52", group: "Wind, pumps and motion" },
   { id: "rect", name: "Blocking diode or bridge rectifier", kind: "each", t: 0.5, w: 1, l: 1, price: 6, color: "#33373b", group: "Wind, pumps and motion" });
 const groupOf = (m) => m.group || ({ board: "Lumber", sheet: "Sheets", each: "Block and slab", sqft: "Block and slab", pipe: "Metal" })[m.kind] || "Other";
@@ -347,42 +354,43 @@ function makeSavoniusMini(sim) { const i = { ...MINI_SIM, ...sim }, M = (id) => 
   const tube = Math.abs(OD2 - 6.625) < 0.6 ? "6″ PVC pipe" : Math.abs(OD2 - 4.5) < 0.5 ? "4″ PVC pipe" : Math.abs(OD2 - 8.625) < 0.6 ? "8″ PVC pipe" : `plastic tube or bucket ${fmt(OD2)} across`;
   const pipes = [["½″", "12", 0.622], ["¾″", "34", 0.824], ["1″", "1", 1.049], ["1¼″", "114", 1.38], ["1½″", "112", 1.61], ["2″", "2", 2.067]], pk = pipes.find((q) => q[2] >= boreIn - 0.05) || pipes[pipes.length - 1], cylM = M("pvc" + pk[1]), OD = cylM.t;
   const C = (name, id, len, x, y, z, rx = 0, rz = 0, w) => A(P(name, id, w || M(id).t, len, w || M(id).t, x, y, z, 0, "cyl"), rx, 0, rz), F = (name, id, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = M(id); return A(P(name, id, m.t, m.l, m.t, x, y, z, 0, m.shape), rx, ry, rz); };
-  const lowDrag = i.D < 0.26, brg = lowDrag ? "flbr12s" : "flbr12", valve = pk[1] === "12" ? "check12v" : "check34";
+  const lowDrag = i.D < 0.26, valve = pk[1] === "12" ? "valveh12" : "valveh34";
   const half = { id: "uhalf" + Math.round(OD2 * 8), name: `${tube[0].toUpperCase() + tube.slice(1)}, ${fmt(Hin)} long, sawn in half lengthwise`, kind: "each", t: +OD2.toFixed(3), price: 6, color: "#2f6fb0", group: "Wind, pumps and motion" };
   const seat = { id: "useat", name: "Dinghy seat (already in the boat)", kind: "each", t: 1, price: 0, color: "#b9a27a", group: "Your materials" };
   const p = [], ySeat = 12, yB = ySeat + 1 + 0.75, px = Din / 2 + 1 + 0.75, span = 2 * px + 1.5, yP = yB + OD / 2, yCr = yP + 0.6;
   const z0 = sIn / 2 + 3.5, Lc = sIn + 3, capM = M("cap" + pk[1]), zEnd = z0 + Lc + (capM ? capM.l - 0.6 : 0), arm = (M("tee" + pk[1]) || M("tee34")).l / 2, zT = zEnd + 0.6 + arm, zA = -(Din / 2 + 1.5), zB = zT - arm - 0.3;
   p.push(A(P("Dinghy seat (already in the boat)", "useat", 48, 1, 9, 0, ySeat + 0.5, 0)));
   p.push(P("Mounting board", "ply34", span + 2, 0.75, zB - zA, 0, yB - 0.375, (zA + zB) / 2));
-  p.push(P("C-clamp to the seat", "clamp", 1, 3, 2, -px, ySeat, -3.5), P("C-clamp to the seat", "clamp", 1, 3, 2, px, ySeat, -3.5));
-  const yX = yB + 3.75, bot = yX + 0.75 + 0.5 + 0.5, tb = bot + 0.5 + Hin + 0.5 + 1.25 + 0.75;
+  for (const sx of [-px, px]) { p.push(P("Seat cleat (under the seat)", "p2x4", 3.5, 1.5, 14, sx, ySeat - 0.75, 0)); for (const sz of [-6.25, 6.25]) p.push(C("Clamp bolt with wing nut", "boltw", 4, sx, ySeat - 1.5 + 2, sz)); }
+  const yX = yB + 4.75, bot = yX + 0.75 + 0.5 + 0.5, tb = bot + 0.5 + Hin + 0.5 + 1.25 + 0.75;
   p.push(P("Post", "p2x4", 1.5, tb + 0.75 - yB, 3.5, -px, (yB + tb + 0.75) / 2, 0), P("Post", "p2x4", 1.5, tb + 0.75 - yB, 3.5, px, (yB + tb + 0.75) / 2, 0));
   p.push(P("Bottom crossbar", "p2x4", span, 1.5, 3.5, 0, yX, 0), P("Top crossbar", "p2x4", span, 1.5, 3.5, 0, tb, 0));
-  p.push(C("Bottom bearing", brg, 0.5, 0, yX + 1, 0), C("Top bearing", brg, 0.5, 0, tb - 1, 0));
-  p.push(C("Shaft", "shaft12", tb + 1.25 - (yCr - 0.5), 0, (yCr - 0.5 + tb + 1.25) / 2, 0));
+  p.push(P("Bottom bearing block (oak, drilled ½″, waxed)", "oak1x4", 3.5, 0.75, 3.5, 0, yX + 1.125, 0), P("Top bearing block (oak, drilled ½″, waxed)", "oak1x4", 3.5, 0.75, 3.5, 0, tb - 1.125, 0));
+  p.push(C("Bottom pivot", "pivot", 0.1, 0, yB + 0.05, 0), C("Shaft", "shaft12", tb + 1.25 - (yB + 0.1), 0, (yB + 0.1 + tb + 1.25) / 2, 0));
   p.push(A(P("Bottom end plate", "ply34", Din + 1, 0.75, Din + 1, 0, bot + 0.25, 0, 0, "cyl")), A(P("Top end plate", "ply34", Din + 1, 0.75, Din + 1, 0, bot + 0.5 + Hin + 0.25, 0, 0, "cyl")));
   p.push(A(P("Rotor bucket (half pipe)", half.id, arc, Hin, arc, a, bot + 0.5 + Hin / 2, -Rc, 0, "bucket")), A(P("Rotor bucket (half pipe)", half.id, arc, Hin, arc, -a, bot + 0.5 + Hin / 2, Rc, 0, "bucket"), 0, 180));
-  if (i.fly) p.push(C("Flywheel", "flyw4", 0.75, 0, yX - 1.5, 0));
-  p.push(P("Crank arm", "flat", 1, 0.25, sIn / 2 + 1, 0, yCr, sIn / 4), C("Crank pin", "rod14", 1, 0, yCr - 0.5, sIn / 2));
+  if (i.fly) p.push(C("Flywheel (mortar-filled cap)", "flywc", 2.2, 0, yX - 1.9, 0));
+  p.push(P("Crank arm (oak, drilled for shaft and pin)", "oak1x4", 1.5, 0.75, sIn / 2 + 1.5, 0, yCr, sIn / 4), C("Crank pin (¼″ bolt)", "rod14", 1.25, 0, yCr - 0.6, sIn / 2));
   p.push(C("Connecting rod", "rod14", z0 + 1.5 - sIn / 2, 0, yP, (sIn / 2 + z0 + 1.5) / 2, 90));
-  p.push(C(`Pump cylinder (${pk[0]} PVC, ${fmt(pk[2])} bore)`, cylM.id, Lc, 0, yP, z0 + Lc / 2, 90), C("Piston with cup seal", "cup", 0.75, 0, yP, z0 + 1.5 + sIn / 2, 90, 0, pk[2] - 0.02));
+  p.push(C(`Pump cylinder (${pk[0]} PVC, ${fmt(pk[2])} bore)`, cylM.id, Lc, 0, yP, z0 + Lc / 2, 90), C("Piston (homemade)", "pistonh", 0.75, 0, yP, z0 + 1.5 + sIn / 2, 90, 0, pk[2] - 0.02));
   if (capM) p.push(F("Pump end cap (drilled for the tee)", capM.id, 0, yP, z0 + Lc + capM.l / 2 - 0.6, 90));
   const teeId = M("tee" + pk[1]) ? "tee" + pk[1] : "tee34", vl = M(valve).l; p.push(F("Valve tee", teeId, 0, yP, zT, 0, 90), C(`Pipe, pump to tee`, cylM.id, 1.2, 0, yP, zEnd + 0.3, 90));
-  p.push(F("Inlet check valve", valve, 0, yP - arm - vl / 2 + 0.4, zT));
+  p.push(F("Inlet flap valve (homemade)", valve, 0, yP - arm - vl / 2 + 0.4, zT));
   const yIn = yP - arm - vl + 0.4; p.push(C("Suction hose (to the bottom of the bilge)", "hose12", yIn - 0.75, 0, (yIn + 0.75) / 2, zT));
-  const yOut = yP + arm + vl - 0.4, top = Math.max(yOut + 2, i.hIn + 0.75); p.push(F("Outlet check valve", valve, 0, yP + arm + vl / 2 - 0.4, zT), C("Outlet hose, up", "hose12", top - yOut, 0, (yOut + top) / 2, zT), C("Outlet hose, over the side", "hose12", 10, 5, top, zT, 0, 90));
-  const steps = [`Cut the half pipes: saw a ${fmt(Hin)} length of ${tube} in half lengthwise. Cut two ${fmt(Din + 1)} plywood discs for the end plates.`,
-    "Cut the mounting board, two posts and two crossbars from the cut list. Screw the posts to the board and the crossbars between them.",
-    `Bolt the two ½″ flange bearings to the crossbars, one exactly above the other. Slide the shaft through both.${lowDrag ? " Use shielded bearings (metal shields), not sealed ones: this small rotor cannot spare the drag of rubber seals." : ""}`,
-    `Screw the half pipes between the end plates in an S shape, about ${fmt(0.3 * Rc)} overlap in the middle, and fix the plates to the shaft with shaft collars.`,
-    `Fit the crank arm at the bottom of the shaft, pin ${fmt(sIn / 2)} from the centre (a ${fmt(sIn)} stroke).${i.fly ? " Bolt the flywheel to the shaft just above it." : ""}${i.k > 1 ? ` The simulator is set to ${i.k} strokes a turn: set it to 1 for this plain crank.` : ""}`,
-    `Strap the ${pk[0]} PVC pump cylinder to the board, piston and cup seal inside, and join the connecting rod from the crank pin to the piston.${lowDrag ? " Keep the seal light: a single O-ring or a soft leather cup, greased, so the piston slides with a fingertip. A small diaphragm pump is even better here." : ""}`,
-    "Glue on the end cap and tee. Fit the inlet check valve below the tee and the outlet valve above it, arrows pointing up.",
-    "Push the suction hose onto the inlet barb and run it to the lowest point of the bilge, with a strainer (a scrap of screen) on the end. Run the outlet hose up and over the side.",
-    "Clamp the board to the seat with the two C-clamps. Prime the pump with a cup of water and turn the rotor by hand to check it pumps.",
-    "Unclamp it and stow it when you use the boat, or lash the rotor in strong wind."];
+  const yOut = yP + arm + vl - 0.4, top = Math.max(yOut + 2, i.hIn + 0.75); p.push(F("Outlet flap valve (homemade)", valve, 0, yP + arm + vl / 2 - 0.4, zT), C("Outlet hose, up", "hose12", top - yOut, 0, (yOut + top) / 2, zT), C("Outlet hose, over the side", "hose12", 10, 5, top, zT, 0, 90));
+  const steps = [`Rotor: saw a ${fmt(Hin)} length of ${tube} in half lengthwise. Cut two ${fmt(Din + 1)} discs from ¾″ plywood and screw the half pipes between them in an S shape, about ${fmt(0.3 * Rc)} overlap in the middle. Drill the discs ½″ at the centre.`,
+    "Frame: cut the mounting board, two posts, two crossbars and two seat cleats. Screw the posts to the board and the crossbars between them.",
+    "Bearings: drill a ½″ hole square through the middle of two oak blocks (a drill guide or drill press keeps it straight). Rub candle wax or grease into the holes. Screw one block on the bottom crossbar and one under the top crossbar, exactly in line (plumb line).",
+    "Shaft: round over the bottom end of the ½″ rod with a file so it sits on a point. Screw a greased fender washer to the board under the shaft: the rod stands on it, so the rotor's weight rides on that small point instead of rubbing on the blocks.",
+    `Slide the shaft through both blocks and the rotor. Fix the rotor to the shaft with a hose clamp tight above and below each disc.${i.fly ? " Flywheel: hold a 3″ PVC cap round the shaft, fill it with mortar, let it cure a day." : ""}`,
+    `Crank: drill an oak scrap ½″ for the shaft and ¼″ for the pin, ${fmt(sIn / 2)} apart (a ${fmt(sIn)} stroke). Clamp it to the shaft with a ¼″ bolt through both, and fit a ¼″ bolt as the crank pin.${i.k > 1 ? ` The simulator is set to ${i.k} strokes a turn: set it to 1 for this plain crank.` : ""}`,
+    `Piston: on a ¼″ bolt, stack a fender washer, two rubber faucet washers and another fender washer, tightened so the rubber is a snug sliding fit in the ${pk[0]} PVC. Grease it. Bend a hook in the ¼″ rod to join it from the crank pin to the piston bolt.`,
+    "Flap valves (make two): cut a disc from a PVC cap with a hole drilled in it. Screw a rubber faucet washer over the hole by its edge so it lifts one way only. Glue the disc inside a PVC coupling. Mark the flow direction with an arrow.",
+    "Glue the end cap, tee and both valves: the inlet below the tee, the outlet above it, arrows pointing up. Push the hose-barb adapters in the free ends.",
+    "Run the suction hose to the lowest point of the bilge, with a scrap of window screen over the end. Run the outlet hose up and over the side.",
+    "Set the board on the seat with the cleats underneath and tighten the four wing nuts. Prime the pump with a cup of water and turn the rotor by hand to check it pumps."];
   return { name: "Savonius bilge pump for a dinghy", custom: [half, seat], sim: { ...i }, options: [{ name: `${fmt(Din)} × ${fmt(Hin)} rotor, ${pk[0]} pump`, parts: p, steps }],
-    notes: `The smallest practical drum-rotor pump. It clamps to a dinghy seat and pumps the bilge over the side, about ${i.hIn.toFixed(0)}″ of lift from the bilge floor to the outlet.\nRotor ${fmt(Din)} across and ${fmt(Hin)} tall, made from ${tube} sawn in half. The whole rig stands about ${fmt(tb + 0.75 - ySeat)} above the seat.\nMoving parts: rotor and shaft, crank and rod, piston, two check valves. No gears, belts or electrics. Turns in wind from any direction.\nThe floor in the model is the bottom of the bilge; the seat is shown for placement and costs nothing.` }; }
+    notes: `The smallest practical drum-rotor pump. It clamps to a dinghy seat and pumps the bilge over the side, about ${i.hIn.toFixed(0)}″ of lift from the bilge floor to the outlet.\nRotor ${fmt(Din)} across and ${fmt(Hin)} tall, made from ${tube} sawn in half. The whole rig stands about ${fmt(tb + 0.75 - ySeat)} above the seat.\nEvery part is made from lumber store stock: lumber, plywood, PVC pipe and fittings, plain steel rod, bolts, washers, rubber faucet washers, hose and mortar. No bought bearings, valves or pump.\nMoving parts: rotor and shaft, crank and rod, piston, two rubber flaps. No gears, belts or electrics. Turns in wind from any direction.\nThe floor in the model is the bottom of the bilge; the seat is shown for placement and costs nothing.` }; }
 const TEMPLATES = {
   bench: { label: "Cedar bench, 48″", make: () => {
     const p = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(P("Leg", "c4x4", 3.5, 16.5, 3.5, sx * 21.25, 8.25, sz * 5.5));
@@ -433,7 +441,7 @@ const TEMPLATES = {
   savmini: { label: "Savonius bilge pump for a 2′ dinghy (smallest)", make: () => { const a = makeSavoniusMini(MINI_SIM), b = makeSavoniusMini(MINI4_SIM);
     a.options[0].name = "A: 6″ PVC rotor (reliable)"; b.options[0].name = "B: 4″ PVC rotor (smallest)";
     return { ...a, custom: [...a.custom, ...b.custom.filter((m) => !a.custom.some((c) => c.id === m.id))], options: [a.options[0], b.options[0]],
-      notes: a.notes + "\n\nOption B is the smallest that still lifts 2 ft: 4″ PVC half pipes, about 8½″ across and 16″ tall, with a ½″ PVC pump. It needs a steady breeze of about 9 mph and low friction: shielded bearings and a light piston seal (or a diaphragm pump). Option A starts and pumps in 6 to 7 mph." }; } },
+      notes: a.notes + "\n\nOption B is the smallest that still lifts 2 ft: 4″ PVC half pipes, about 8½″ across and 16″ tall, with a ½″ PVC pump. It needs a steady breeze of about 9 mph or more and very little friction: keep the oak blocks waxed and the piston washers only just snug. Option A starts and pumps in a lighter breeze." }; } },
   savonius: { label: "Savonius wind pump (drum rotor)", make: (sim) => makeSavonius(sim || (typeof simIn === "function" ? simIn() : {})) },
   windmill: { label: "PVC windmill, 3′ rotor (makes power)", make: () => {
     const M = (id) => MATS.find((m) => m.id === id), R = (o, rx = 0, rz = 0) => Object.assign(o, { rx, rz });
