@@ -121,7 +121,7 @@ body.simmode .band:not(.top):not(.modes):not(.sim){display:none}body.simmode .to
 <section class="band sim" id="sim" hidden aria-label="Savonius wind pump simulator">
   <div class="simhead">
     <div><h2 style="margin:0">Savonius wind pump</h2><p class="note" style="margin:2px 0 0">Wind turns a drum-style rotor on an upright shaft; a crank at the bottom strokes a pump; two check valves lift water. No electricity, no battery.</p></div>
-    <div class="row"><button id="simReset">Reset to defaults</button><button id="simCopy">Copy scenario</button></div>
+    <div class="row"><button class="pri" id="simBuild">Build this in the workbench</button><button id="simReset">Reset to defaults</button><button id="simCopy">Copy scenario</button></div>
   </div>
   <div class="simsticky" id="simSticky" aria-hidden="true"></div>
   <div class="simgrid">
@@ -289,12 +289,50 @@ MATS.push({ id: "fl112", name: "1½″ PVC floor flange", kind: "each", shape: "
   { id: "rod14", name: "¼″ steel rod", kind: "pipe", t: 0.25, price: 1.5, stock: [36], color: "#8f979e", group: "Metal" },
   { id: "clamp", name: "C-clamp, 4″", kind: "each", t: 3, w: 2, l: 1, price: 8, color: "#8a3b2a", group: "Wind, pumps and motion" },
   { id: "swivel", name: "Ball-bearing swivel, stainless", kind: "each", shape: "cyl", t: 0.5, l: 1.2, price: 6, color: "#c4c7ca", group: "Wind, pumps and motion" },
+  { id: "shaft1", name: "1″ steel shaft", kind: "pipe", t: 1, price: 6, stock: [36, 72], color: "#8f979e", group: "Metal" },
+  { id: "pillow", name: "Pillow-block bearing, 1″ bore, sealed", kind: "each", t: 2.2, w: 1.6, l: 5.2, price: 18, color: "#55595f", group: "Wind, pumps and motion" },
+  { id: "check1", name: "1″ PVC check valve", kind: "each", shape: "cyl", t: 2.2, l: 4.5, price: 14, color: "#f4f3ee", group: "PVC fittings" },
+  { id: "cup", name: "Piston with leather or rubber cup seal", kind: "each", shape: "cyl", t: 2, l: 1.5, price: 10, color: "#6b4a2f", group: "Wind, pumps and motion" },
+  { id: "flyw", name: "Flywheel: 12″ cast pulley or steel disc", kind: "each", shape: "cyl", t: 12, l: 1.5, price: 25, color: "#4a4d52", group: "Wind, pumps and motion" },
   { id: "rect", name: "Blocking diode or bridge rectifier", kind: "each", t: 0.5, w: 1, l: 1, price: 6, color: "#33373b", group: "Wind, pumps and motion" });
 const groupOf = (m) => m.group || ({ board: "Lumber", sheet: "Sheets", each: "Block and slab", sqft: "Block and slab", pipe: "Metal" })[m.kind] || "Other";
 const D2R = Math.PI / 180;
 // ---------- state
 const uid = () => Math.random().toString(36).slice(2, 9);
 const P = (name, mat, w, h, d, x, y, z, ry = 0, shape = "box") => ({ id: uid(), name, mat, shape, w, h, d, x, y, z, ry });
+// Savonius wind pump built from the simulator's numbers: drum-half rotor on an upright 1″ shaft in two bearings, a crank under it, a PVC piston pump on the frame, two check valves, riser to the outlet
+function makeSavonius(sim) { const D0 = { v: 4, D: 1, H: 1, bore: 5, s: 5, k: 2, hIn: 20, fly: false }, i = { ...D0, ...sim }, M = (id) => MATS.find((m) => m.id === id), A = (o, rx = 0, ry = 0, rz = 0) => Object.assign(o, { rx, ry, rz });
+  const Din = i.D / 0.0254, Hin = i.H / 0.0254, Rc = Din / 3.7, a = 0.85 * Rc, arc = Math.PI * Rc - 0.2, sIn = i.s / 2.54, boreIn = i.bore / 2.54;
+  const pipes = [["½″", "12", 0.622], ["¾″", "34", 0.824], ["1″", "1", 1.049], ["1¼″", "114", 1.38], ["1½″", "112", 1.61], ["2″", "2", 2.067], ["3″", "3", 3.068], ["4″", "4", 4.026]], pk = pipes.find((q) => q[2] >= boreIn - 0.05) || pipes[pipes.length - 1], cylM = M("pvc" + pk[1]), OD = cylM.t;
+  const C = (name, id, len, x, y, z, rx = 0, rz = 0, w) => A(P(name, id, w || M(id).t, len, w || M(id).t, x, y, z, 0, "cyl"), rx, 0, rz), F = (name, id, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = M(id); return A(P(name, id, m.t, m.l, m.t, x, y, z, 0, m.shape), rx, ry, rz); };
+  const drum = { id: "udrum", name: `Plastic drum, ${fmt(2 * Rc)} across, cut in half lengthwise`, kind: "each", t: +(2 * Rc).toFixed(3), price: 12.5, color: "#2f6fb0", group: "Wind, pumps and motion" };
+  const px = Din / 2 + 3 + 1.75, span = 2 * px + 3.5, yP = 5 + OD / 2, yCr = yP + 1.25, bot = 18, tb = bot + 0.5 + Hin + 0.5 + 4 + 0.75, p = [];
+  p.push(P("Skid", "p4x4", 3.5, 3.5, 44, -px, 1.75, 8), P("Skid", "p4x4", 3.5, 3.5, 44, px, 1.75, 8));
+  p.push(P("Post", "p4x4", 3.5, tb + 0.75 - 3.5, 3.5, -px, 3.5 + (tb + 0.75 - 3.5) / 2, 0), P("Post", "p4x4", 3.5, tb + 0.75 - 3.5, 3.5, px, 3.5 + (tb + 0.75 - 3.5) / 2, 0));
+  p.push(P("Bottom crossbar", "p2x6", span, 1.5, 5.5, 0, 12.75, 0), P("Top crossbar", "p2x6", span, 1.5, 5.5, 0, tb, 0));
+  p.push(P("Bottom bearing", "pillow", 5.2, 2.2, 1.6, 0, 13.5 + 1.1, 0), P("Top bearing", "pillow", 5.2, 2.2, 1.6, 0, tb - 0.75 - 1.1, 0));
+  p.push(C("Shaft", "shaft1", tb + 1.75 - (yCr - 1), 0, (yCr - 1 + tb + 1.75) / 2, 0));
+  p.push(A(P("Bottom end plate", "ply12", Din + 2, 0.5, Din + 2, 0, bot + 0.25, 0, 0, "cyl")), A(P("Top end plate", "ply12", Din + 2, 0.5, Din + 2, 0, bot + 0.5 + Hin + 0.25, 0, 0, "cyl")));
+  p.push(A(P("Rotor bucket (drum half)", "udrum", arc, Hin, arc, a, bot + 0.5 + Hin / 2, -Rc, 0, "bucket")), A(P("Rotor bucket (drum half)", "udrum", arc, Hin, arc, -a, bot + 0.5 + Hin / 2, Rc, 0, "bucket"), 0, 180));
+  if (i.fly) p.push(C("Flywheel", "flyw", 1.5, 0, 10.75, 0));
+  p.push(P("Crank arm", "flat", 2, 0.25, sIn / 2 + 2, 0, yCr, sIn / 4), C("Crank pin", "rod14", 1.5, 0, yCr - 0.75, sIn / 2));
+  const z0 = sIn / 2 + 10, Lc = sIn + 6; p.push(C("Connecting rod", "rod14", 10, 0, yP, sIn / 2 + 5, 90));
+  p.push(P("Pump mount", "p2x6", span, 1.5, 5.5, 0, 4.25, z0 + Lc / 2), C(`Pump cylinder (${pk[0]} PVC, ${fmt(pk[2])} bore)`, cylM.id, Lc, 0, yP, z0 + Lc / 2, 90), C("Piston with cup seal", "cup", 1.5, 0, yP, z0 + 2 + sIn / 2, 90, 0, pk[2] - 0.02));
+  const capM = M("cap" + pk[1]), zEnd = z0 + Lc + (capM ? capM.l - 0.6 : 0); if (capM) p.push(F("Pump end cap", capM.id, 0, yP, z0 + Lc + capM.l / 2 - 0.6, 90));
+  const arm = M("tee1").l / 2, zT = zEnd + 1 + arm, vl = M("check1").l; p.push(F("Valve tee", "tee1", 0, yP, zT, 0, 90), C("Pipe, pump to tee", "pvc1", 2.5, 0, yP, zEnd + 0.75, 90));
+  p.push(F("Inlet check valve", "check1", 0, yP - arm - vl / 2 + 0.5, zT), C("Suction pipe (down into the water)", "pvc1", Math.max(4, yP - arm - vl + 1 + 12), 0, (yP - arm - vl + 1 - 12) / 2, zT));
+  const rb = yP + arm + vl - 0.5, rtop = Math.max(rb + 2, i.hIn); p.push(F("Outlet check valve", "check1", 0, yP + arm + vl / 2 - 0.5, zT), C("Riser pipe", "pvc1", rtop - rb, 0, (rb + rtop) / 2, zT));
+  const ea = M("el1").l / 2; p.push(F("Outlet elbow", "el1", 0, rtop + ea - 1.1, zT), C("Spout", "pvc1", 6, ea + 2, rtop + ea - 1.1, zT, 0, 90));
+  const steps = ["Cut the lumber, shaft and PVC to the cut list. Cut the drum in half lengthwise with a jigsaw, keeping both halves the same width.",
+    "Build the frame: the two posts on the skids, then the bottom and top crossbars. Square it and brace it; it must stay rigid in a gust.",
+    "Bolt the two bearings to the crossbars, lined up one above the other (hang a plumb line). Slide the 1″ shaft through both.",
+    "Cut the two end plates and bolt them to the shaft with flange collars. Screw the drum halves between them in an S shape, overlapping about " + fmt(0.3 * Rc) + " in the middle.",
+    `Fit the crank arm at the bottom of the shaft with the pin ${fmt(sIn / 2)} from the centre (a ${fmt(sIn)} stroke).${i.k > 1 ? ` The simulator is set to ${i.k} strokes a turn: use a ${i.k}-lobe cam here instead, or set it to 1 for a plain crank.` : ""}`,
+    `Screw the pump mount across the skids, strap the pump cylinder to it and fit the piston and cup seal.${i.fly ? " Fit the flywheel on the shaft above the crank." : ""}`,
+    "Join the connecting rod from the crank pin to the piston rod.", "Glue the end cap, tee and both check valves, arrows pointing up: the inlet valve below the tee, the outlet valve above it.",
+    "Run the suction pipe down into the water and the riser up to the outlet, with the elbow and spout at the top.", "Prime the pump with a jug of water, then turn the rotor by hand: water should come out of the spout on every delivery stroke."];
+  return { name: "Savonius wind pump", custom: [drum], options: [{ name: `${(+i.D).toFixed(2)} × ${(+i.H).toFixed(2)} m rotor, ${(+i.bore).toFixed(1)} cm bore`, parts: p, steps }],
+    notes: `Sized from the wind pump simulator: rotor ${(+i.D).toFixed(2)} m across and ${(+i.H).toFixed(2)} m tall, pump bore ${(+i.bore).toFixed(1)} cm (${pk[0]} PVC, ${fmt(pk[2])} inside), stroke ${(+i.s).toFixed(1)} cm, lift ${(+i.hIn).toFixed(1)} in (${(i.hIn * 0.0254).toFixed(3)} m) from the water to the outlet.\nMoving parts: rotor and shaft, crank and rod, piston, two flap valves. No gears, belts or electrics.\nA diaphragm pump can replace the PVC piston pump: no sliding seal to wear.\nThe drum halves turn in wind from any direction. Strap the rotor in storms.` }; }
 const TEMPLATES = {
   bench: { label: "Cedar bench, 48″", make: () => {
     const p = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(P("Leg", "c4x4", 3.5, 16.5, 3.5, sx * 21.25, 8.25, sz * 5.5));
@@ -342,6 +380,7 @@ const TEMPLATES = {
     b.push(F("Swivel (lets the head turn without twisting the rod)", "swivel", 0, ay - 3.5, 0), C("Push rod (down the middle of the tower)", "rod14", ay - 0.6 + 1.5, 0, (ay - 0.6 - 1.5) / 2, 0));
     b.push(P("Pump (under the thwart)", "pump", 2, 3, 2, 0, -3, 0), C("Suction hose (to the bilge)", "hose12", 10, 0.6, -9.5, 0), C("Discharge hose (over the side)", "hose12", 23, 12.5, -2.5, 0, 0, 90));
     return { name: "Dinghy bilge pump windmill", options: [{ name: "A: fixed, faces the bow", parts: p, steps: ["Cut the PVC pipe, rod and hose to the lengths in the cut list, and cut the 6 blades from 3″ pipe (see Making the blades).", "Drill a 1 5/16″ hole 1″ deep in the thwart clamp block and glue the tower into it, standing straight.", "Glue the head tee onto the top of the tower with its run pointing front to back (bow to stern).", "Press a flange bearing into each end of the tee and slide the ¼″ shaft through both.", "Fix the crank disc on the back end of the shaft and fit the crank pin ½″ off centre.", "Bolt the 6 blades to the hub, 2 bolts each, cupped side facing forward. Fix the hub on the front of the shaft.", "Screw the pump to the block behind the tower. Join the push rod from the crank pin down to the pump handle.", "Push the suction hose onto the pump and down to the lowest point of the bilge; run the discharge hose over the side.", "Clamp the block to the thwart with the 2 C-clamps, blades toward the bow.", "Turn the blades by hand: they should clear the bearing and the pump should make a full stroke each turn."] }, { name: "B: turns to the wind", parts: b, steps: ["Cut the PVC pipe, rod and hose to the lengths in the cut list, and cut the 6 blades from 3″ pipe (see Making the blades).", "Bend the crank into the ¼″ shaft: two pairs of right-angle bends in the middle making a ½″ offset (a 1″ stroke).", "Drill a 1 5/16″ hole through the thwart clamp block. Push the lower tower through and glue it, leaving 1½″ below for the pump.", "Glue the coupling onto the top of the lower tower, then glue the upper tower (the yaw pin) into the coupling.", "Press a flange bearing into each end of the head tee's run and thread the bent shaft through, with the crank sitting right over the branch.", "Glue the yaw sleeve into the tee's branch. Do not glue it to the pin: it must turn.", "Drop the push rod down through the sleeve and tower with the swivel near the top; hook its top loop over the crank.", "Slide the sleeve over the pin so the head rests on the coupling, and check it turns freely all the way round.", "Glue the tail tube into the back of the tee, fit the tail cap, push the tail boom through the cap and fix the vane to the boom.", "Bolt the 6 blades to the hub, 2 bolts each, cupped side facing forward. Fix the hub on the front of the shaft.", "Fit the pump under the thwart on the bottom of the tower and join the push rod to it. Run the suction hose to the bilge and the discharge hose over the side.", "Clamp the block to the thwart with the 2 C-clamps. Turn the head and the blades by hand to check nothing binds."] }], wind: { mode: "pump", tsr: 1.5, eff: 10, lift: 24, vol: 10 }, notes: "How it works: wind turns 6 blades on a ¼″ shaft running in two bearings through the 1″ tee. A crank disc on the back of the shaft moves the push rod up and down once per turn, working the pump. Suction hose goes to the lowest point of the bilge, discharge hose over the side.\nFacing the wind: option A is fixed facing the bow, for a dinghy on a mooring or painter, which swings bow to the wind. Option B turns by itself: the head sits on a 1¼″ sleeve that spins on a 1″ pin, and the tail vane swings it to face the wind. Its crank is bent into the shaft right above the tower, so the push rod runs down the middle of the tower and the head can turn all the way round; a swivel in the rod stops it twisting.\nGusts: the rotor just speeds up and slows down; the pump moves more or less water. In a storm, tie the blades to the tower.\nBlades: 6 cut from 3″ PVC pipe; wide tips and a low tip-speed ratio give the torque a pump needs to start.\nCrank: drill the crank pin ½″ off centre for a 1″ stroke; match it to the pump's stroke.\nMounting: the clamp block sits on the thwart, held by 2 C-clamps; the tower goes 1″ into a hole in the block.\nUse stainless or galvanized hardware; it lives in salt air." }; } },
+  savonius: { label: "Savonius wind pump (drum rotor)", make: (sim) => makeSavonius(sim || (typeof simIn === "function" ? simIn() : {})) },
   windmill: { label: "PVC windmill, 3′ rotor (makes power)", make: () => {
     const M = (id) => MATS.find((m) => m.id === id), R = (o, rx = 0, rz = 0) => Object.assign(o, { rx, rz });
     const C = (name, id, len, x, y, z, rx = 0) => R(P(name, id, M(id).t, len, M(id).t, x, y, z, 0, "cyl"), rx);
@@ -358,7 +397,7 @@ const TEMPLATES = {
   blank: { label: "Blank", make:() => ({ name: "New idea", parts: [P("Board", "c2x4", 36, 1.5, 3.5, 0, 0.75, 0)] }) },
 };
 for (const [k, t] of Object.entries(TEMPLATES)) $("tpl").insertAdjacentHTML("beforeend", `<option value="${k}">${esc(t.label)}</option>`);
-const fresh = (k = "bench") => { const t = TEMPLATES[k].make(); return { v: 1, name: t.name, notes: t.notes || "", wind: t.wind, prices: {}, custom: [], cur: 0, options: t.options || [{ name: "Option A", parts: t.parts }] }; };
+const fresh = (k = "bench") => { const t = TEMPLATES[k].make(); return { v: 1, name: t.name, notes: t.notes || "", wind: t.wind, prices: {}, custom: t.custom || [], cur: 0, options: t.options || [{ name: "Option A", parts: t.parts }] }; };
 let S = fresh(), sel = null, undo = [];
 const opt = () => S.options[S.cur], mats = () => MATS.concat(S.custom || []), mat = (id) => mats().find((m) => m.id === id) || MATS[0];
 const price = (m) => (S.prices && S.prices[m.id] != null ? S.prices[m.id] : m.price);
@@ -386,7 +425,7 @@ function localPts(p) { const r = p.w / 2, h = p.h;
   if (p.shape === "cyl") return [...rim(r, (a, b) => [a, -h / 2, b]), ...rim(r, (a, b) => [a, h / 2, b])];
   if (p.shape === "tee") return [...rim(r, (a, b) => [a, -h / 2, b]), ...rim(r, (a, b) => [a, h / 2, b]), ...rim(r, (a, b) => [h / 2, a, b])];
   if (p.shape === "elbow") return [...rim(r, (a, b) => [a, -h / 2, b]), ...rim(r, (a, b) => [h / 2, a, b]), ...rim(r, (a, b) => [a, 0, b]), ...rim(r, (a, b) => [0, a, b])];
-  if (p.shape === "blade") return bladeGrid(p, 4, 4).flat();
+  if (p.shape === "blade" || p.shape === "bucket") return bladeGrid(p, 6, 2).flat();
   const out = []; for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) out.push([sx * p.w / 2, sy * p.h / 2, sz * p.d / 2]); return out; }
 const pts = (p) => localPts(p).map(xf(p));
 const bounds = (parts) => { const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]; for (const p of parts) for (const q of pts(p)) for (let i = 0; i < 3; i++) { b[i] = Math.min(b[i], q[i]); b[i + 3] = Math.max(b[i + 3], q[i]); } return b; };
@@ -420,7 +459,7 @@ function geoms(p) { const r = p.w / 2, h = p.h, C = (hh) => new THREE.CylinderGe
   if (p.shape === "cyl") return [[C(h)]];
   if (p.shape === "tee") return [[C(h)], [C(h / 2), [h / 4, 0, 0], side]];
   if (p.shape === "elbow") return [[C(h / 2), [0, -h / 4, 0]], [C(h / 2), [h / 4, 0, 0], side], [new THREE.SphereGeometry(r, 20, 12)]];
-  if (p.shape === "blade") return [[bladeGeo(p)]];
+  if (p.shape === "blade" || p.shape === "bucket") return [[bladeGeo(p)]];
   return [[new THREE.BoxGeometry(p.w, p.h, p.d)]]; }
 function animParts(rt, G3) { const ps = opt().parts; R.rodG = null; R.spout = null; R.drops.forEach((m) => R.water.remove(m)); R.drops = []; if (!rt) return;
   const all = bounds(ps); R.floor = all[1] - 6;
@@ -448,7 +487,7 @@ function build3d() {
   for (const p of opt().parts) {
     const m = mat(p.mat), on = p.id === sel, inR = rt && rt.ids.has(p.id), inY = !inR && p.yaw && R.yg, g = new THREE.Group(), o = inR ? rt.c : inY ? piv : [0, 0, 0];
     g.position.set(p.x - o[0], p.y - o[1], p.z - o[2]); g.rotation.set((p.rx || 0) * D2R, (p.ry || 0) * D2R, (p.rz || 0) * D2R, "ZYX");
-    const mt = new THREE.MeshStandardMaterial({ color: on ? 0xff8a47 : m.color, roughness: 0.85, metalness: m.kind === "pipe" && !m.stock ? 0.4 : 0, side: p.shape === "blade" ? THREE.DoubleSide : THREE.FrontSide });
+    const mt = new THREE.MeshStandardMaterial({ color: on ? 0xff8a47 : m.color, roughness: 0.85, metalness: m.kind === "pipe" && !m.stock ? 0.4 : 0, side: p.shape === "blade" || p.shape === "bucket" ? THREE.DoubleSide : THREE.FrontSide });
     const lm = new THREE.LineBasicMaterial({ color: on ? 0xd4570f : 0x3a332b, transparent: true, opacity: 0.55 });
     for (const [geo, pos, rot] of geoms(p)) { const mesh = new THREE.Mesh(geo, mt); if (pos) mesh.position.set(...pos); if (rot) mesh.rotation.set(...rot); mesh.userData.id = p.id; g.add(mesh);
       const ed = new THREE.LineSegments(new THREE.EdgesGeometry(geo, !p.shape || p.shape === "box" ? 1 : 20), lm); ed.position.copy(mesh.position); ed.rotation.copy(mesh.rotation); g.add(ed); }
@@ -503,6 +542,7 @@ function cutList() {
   const rows = new Map();
   for (const p of opt().parts) { const m = mat(p.mat); let r0;
     if (p.shape === "blade") { const ring = Math.max(1, Math.floor(Math.PI * (m.t || p.w) / ((p.w + p.d) / 2 + 0.125))); r0 = { key: `${m.id}|b|${[p.h, p.w, p.d].map((v) => v.toFixed(3))}`, txt: `blade ${fmtFt(p.h)}, ${fmt(p.w)} → ${fmt(p.d)} wide`, len: p.h, ring, blade: p }; }
+    else if (p.shape === "bucket") r0 = { key: `${m.id}|bk|${p.h.toFixed(3)}`, txt: `half drum, ${fmtFt(p.h)} tall`, len: p.h };
     else if (m.kind === "pipe") r0 = { key: `${m.id}|${p.h.toFixed(3)}`, txt: `${fmtFt(p.h)} long`, len: p.h };
     else if (m.shape) r0 = { key: m.id, txt: "—", len: 0 };
     else { const d = [p.w, p.h, p.d].sort((a, b) => a - b); r0 = { key: `${m.id}|${d.map((v) => v.toFixed(3)).join("x")}`, dims: d, txt: d.map((v, i) => (i === 2 ? fmtFt(v) : fmt(v))).join(" × "), len: d[2] }; }
@@ -627,8 +667,8 @@ function renderEditor() {
   const p = opt().parts.find((q) => q.id === sel);
   if (!p) { $("ed").innerHTML = '<p class="note">Tap a part in the model or the list to change its size, place or material. Sizes take inches or feet: 48, 3 1/2, 4\' 6.</p>'; return; }
   const f = (k, l) => `<div><label for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" value="${esc(/^r[xyz]$/.test(k) ? (p[k] || 0) + "°" : fmt(p[k]))}"></div>`;
-  const sh = p.shape || "box", dimRow = sh === "blade" ? f("h", "Length") + f("w", "Root width") + f("d", "Tip width") : sh !== "box" ? f("w", "Diameter") + f("h", "Length") + "<div></div>" : f("w", "Width (left–right)") + f("h", "Height") + f("d", "Depth (front–back)");
-  const shapes = [["box", "Box"], ["cyl", "Round: pipe, post, disc"], ["blade", "Blade cut from pipe"], ["tee", "Tee fitting"], ["elbow", "Elbow fitting"]];
+  const sh = p.shape || "box", dimRow = sh === "bucket" ? f("h", "Height") + f("w", "Width round the curve") + "<div></div>" : sh === "blade" ? f("h", "Length") + f("w", "Root width") + f("d", "Tip width") : sh !== "box" ? f("w", "Diameter") + f("h", "Length") + "<div></div>" : f("w", "Width (left–right)") + f("h", "Height") + f("d", "Depth (front–back)");
+  const shapes = [["box", "Box"], ["cyl", "Round: pipe, post, disc"], ["blade", "Blade cut from pipe"], ["tee", "Tee fitting"], ["elbow", "Elbow fitting"], ["bucket", "Drum half (Savonius bucket)"]];
   $("ed").innerHTML = `<div class="g2"><div><label for="f_name">Name</label><input id="f_name" data-k="name" value="${esc(p.name)}"></div><div><label for="f_mat">Material</label><select id="f_mat" data-k="mat">${matOpts(p.mat)}</select></div></div>
     <div class="g3" style="margin-top:8px">${dimRow}</div>
     <div class="g3" style="margin-top:8px">${f("x", "Across")}${f("y", "Up (centre)")}${f("z", "Forward")}</div>
@@ -647,7 +687,7 @@ $("ed").addEventListener("change", (e) => { const k = e.target.dataset.k; if (!k
   if (/^r[xyz]$/.test(k)) { v = parseFloat(v); if (!isFinite(v)) return render(); v = ((v % 360) + 360) % 360; } else if (["w", "h", "d", "x", "y", "z"].includes(k)) { v = parseLen(v); if (!isFinite(v) || (["w", "h", "d"].includes(k) && v <= 0)) { toast("Try a size like 36, 3 1/2 or 4' 6"); return render(); } }
   change(() => { if (k === "h" && !p.rx && !p.rz) p.y += (v - p.h) / 2;
     if (k === "shape" && v === "blade" && p.shape !== "blade") { const od = mat(p.mat).t || 4.5; p.w = Math.round(od * 0.65 * 8) / 8; p.d = Math.round(p.w * 0.4 * 8) / 8; if (p.h < 6) p.h = 18; }
-    else if (k === "shape" && v !== "box") p.d = p.w;
+    else if (k === "shape" && v === "bucket") { p.d = p.w; } else if (k === "shape" && v !== "box") p.d = p.w;
     if (k === "mat") { const m = mat(v); if (m.shape) { p.shape = m.shape; p.w = p.d = m.t; p.h = m.l; } else if (m.kind === "pipe") { if (p.shape !== "blade") { if (!p.shape || p.shape === "box") p.shape = "cyl"; p.w = p.d = m.t; } } else if (m.kind === "board" || m.kind === "each") { const d = [p.w, p.h, p.d], ix = [0, 1, 2].sort((a, b) => d[a] - d[b]); const nd = d.slice(); nd[ix[0]] = m.t; if (m.w) nd[ix[1]] = m.w; if (m.l) nd[ix[2]] = m.l; if (nd[1] !== p.h) p.y += (nd[1] - p.h) / 2; [p.w, p.h, p.d] = nd; } else if (m.t) { const d = [p.w, p.h, p.d], i = d.indexOf(Math.min(...d)); d[i] = m.t; [p.w, p.h, p.d] = d; } }
     p[k] = v; }); });
 $("ed").addEventListener("click", (e) => { const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return; const ps = opt().parts, p = ps.find((q) => q.id === sel); if (!p) return;
@@ -842,6 +882,7 @@ function simSet(k, v) { S.sim = { ...simIn(), [k]: v }; persist(); simRender(); 
 $("simIn").addEventListener("input", (e) => { const k = e.target.dataset.s; if (!k) return; if (k === "fly") return simSet("fly", e.target.checked); const f = SIM_DEF.find((q) => q.k === k), v = parseFloat(e.target.value);
   if (!Number.isFinite(v)) return; const c = e.target.type === "range" ? v : Math.min(f.max, Math.max(f.min, v)); if (e.target.type === "range") $("sn_" + k).value = simFmt(f, c); else $("sr_" + k).value = c; simSet(k, c); });
 $("simIn").addEventListener("change", (e) => { if (e.target.type !== "range" && e.target.dataset.s && e.target.dataset.s !== "fly") simSyncUI(); });
+$("simBuild").onclick = () => { const keep = S.sim; change(() => { S = fresh("savonius"); S.sim = keep; sel = null; R && (R.fit = true); }); setMode(false); scrollTo(0, 0); toast("Built from your simulator settings. Undo brings back the last project."); };
 $("simReset").onclick = () => { S.sim = simDefaults(); persist(); simSyncUI(); simRender(); toast("Back to the default rotor and pump"); };
 $("simCopy").onclick = async () => { const i = simIn(), m = simModel(i), json = JSON.stringify({ model: "Savonius wind pump", inputs: { wind_speed_m_s: i.v, rotor_diameter_m: i.D, rotor_height_m: i.H, Cp: i.cp, tip_speed_ratio: i.lam, pump_bore_cm: i.bore, stroke_cm: i.s, strokes_per_rev: i.k, mechanical_efficiency: i.em, volumetric_efficiency: i.ev, lift_height_in: i.hIn, lift_height_m: +(i.hIn * IN).toFixed(4), wind_hours_per_day: i.hours, air_density_kg_m3: i.rhoA, water_density_kg_m3: i.rhoW, flywheel: !!i.fly }, result: { status: m.status, flow_L_min: +m.Lmin.toFixed(3), flow_L_day: +(m.Lday).toFixed(1), rotor_rpm: +m.rpm.toFixed(1) } }, null, 2);
   try { await navigator.clipboard.writeText(json); toast("Scenario copied as JSON"); } catch { const ta = document.createElement("textarea"); ta.value = json; document.body.appendChild(ta); ta.select(); let done = false; try { done = document.execCommand("copy"); } catch {} ta.remove(); toast(done ? "Scenario copied as JSON" : "Copying is blocked here; Save file keeps the scenario with the project"); } };
